@@ -5,9 +5,10 @@ on:
     types: [opened, synchronize, reopened, closed]
     branches: [develop]
     paths: ["docs/**", "mkdocs.yml", "requirements/docs.txt", ".github/workflows/docs.yml", "tools/docs/**"]
-  # The site publishes from the branch `site`, which only publish-site.yml moves: it fast-forwards `site` to the tip of
-  # develop, by hand. A push to `site` runs this workflow and no other, because ci.yml runs for pull requests, the merge
-  # queue and develop. There is no path filter: `site` moves only when someone has asked for the site to go up.
+  # The site publishes from the branch `site`. Two things move it, both with the release bot's App token: a release (the
+  # job `site` of release.yml, to the tag) and publish-site.yml (a commit of site files only, after the owner approves it).
+  # A push to `site` runs this workflow and no other, because ci.yml runs for pull requests, the merge queue and develop.
+  # There is no path filter: `site` moves only when someone has asked for the site to go up.
   push:
     branches: [site]
 
@@ -23,8 +24,18 @@ jobs:
     with:
       site-artifact: docs-site
 
+  # A push to `site` may change site files (tools/docs/site_paths.json) and nothing else, unless it moves the branch to a
+  # release. The shared workflow skips the job for every other event. The build and the deploy need it, so a push that fails
+  # it builds nothing.
+  guard:
+    name: Check what the push to site changed
+    permissions:
+      contents: read
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-guard.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+
   publish:
     name: Build site for the domain
+    needs: guard
     if: github.event_name == 'push'
     permissions:
       contents: read
@@ -38,8 +49,10 @@ jobs:
   # publish the same commit again, re-run the run of that push.
   deploy:
     name: Deploy site
-    needs: publish
-    if: github.event_name == 'push'
+    needs: [publish, guard]
+    # The guard is skipped for every event but a push to `site`, and a job that needs a skipped job is skipped too, so the
+    # condition names the results.
+    if: ${{ always() && needs.publish.result == 'success' && needs.guard.result == 'success' && github.event_name == 'push' }}
     permissions:
       contents: read
       id-token: write

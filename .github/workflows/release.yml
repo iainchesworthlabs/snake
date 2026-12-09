@@ -351,3 +351,18 @@ jobs:
       REPO_GPG_PASSPHRASE: ${{ secrets.REPO_GPG_PASSPHRASE }}
       RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
       RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+
+  # The live site describes the latest published release, a release candidate or a beta included. The company site's deploy
+  # role trusts a push to the branch `site` of this repository and to no other branch, and docs.yml deploys on that push, so
+  # this moves `site` to the tagged commit once the release exists. The shared site-move.yml fast-forwards `site` to the tag,
+  # or, when site-only commits were published in between (publish-site.yml), makes a merge commit that has the tag's tree and
+  # takes `site` and the tag as parents. It never moves `site` backwards. docs/releasing.md, "The site".
+  site:
+    name: Move the site branch
+    needs: [publish]
+    if: ${{ !cancelled() && github.ref_type == 'tag' && needs.publish.result == 'success' }}
+    permissions: {}
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-move.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    secrets:
+      RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
+      RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
