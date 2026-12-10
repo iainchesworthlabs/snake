@@ -1,24 +1,44 @@
-name: Publish site
+name: Publish the site
 
-# Publishes the documentation to https://iainchesworthlabs.com/snake/ without a release (docs/ci.md, "Publishing the site").
+# Puts a change that touches only the site's pages live between releases, with an approval and without a release or the
+# application CI (docs/ci.md, "Publishing the site between releases"). The work is the shared publish-site.yml of
+# icl-common-infra, the same for every repository that has a site:
 #
-# Run it by hand on develop: gh workflow run publish-site.yml --ref develop
+#   plan     lists the site files that `site` would change, in the job summary, and
+#   release  waits for the owner's approval of the environment `site-release`, then makes one commit on top of `site` that
+#            holds those files, and pushes it to `site`. docs.yml deploys on that push.
 #
-# It moves the branch `site` to the commit the run is on, the tip of develop. A push to `site` starts docs.yml, which
-# builds that commit and deploys it, and the company site's role for this repository trusts a push to `site` and to no
-# other branch. `site` holds the source that is built, not built pages. It only ever moves forward along develop: the
-# update is not forced, so a commit that is not ahead of the branch stops the run.
+# The site files are the ones in tools/docs/site_paths.json, and the `paths:` below are the same list (a test checks that).
+# A change to the game, the build files, the workflows or the changelog reaches `site` with a release, which moves `site`
+# to the tag (the job `site` of release.yml). Run it by hand on develop to publish again:
 #
-# No CI runs for this: a push to `site` starts docs.yml and nothing else, and what `develop` holds has been through the
-# merge queue already (a change to pages alone plans no build there, .github/ci/plan.json).
+#   gh workflow run publish-site.yml --ref develop
 #
-# The push is made with the release bot's App token, because a push made with GITHUB_TOKEN does not start workflows.
-# The `site-publish-only` ruleset lets that App, and nothing else, create or move the branch.
+# What develop holds has been through the merge queue already. The push is made with the release bot's App token, because a
+# push made with GITHUB_TOKEN does not start workflows. The `site-publish-only` ruleset lets that App, and nothing else, create
+# or move the branch.
 
 on:
+  push:
+    branches: [develop]
+    paths:
+      - "docs/index.md"
+      - "docs/how-to-play.md"
+      - "docs/features.md"
+      - "docs/faq.md"
+      - "docs/whats-new.md"
+      - "docs/privacy.md"
+      - "docs/support.md"
+      - "docs/accessibility.md"
+      - "docs/press.md"
+      - "docs/theme.css"
+      - "docs/assets/**"
+      - "mkdocs.yml"
+      - "requirements/docs.txt"
+      - "tools/docs/**"
   workflow_dispatch:
 
-# Two runs must not race to move the branch.
+# One publish at a time, in the order of the pushes. A run that waits for approval is not cancelled by a later one.
 concurrency:
   group: publish-site
   cancel-in-progress: false
@@ -26,43 +46,11 @@ concurrency:
 permissions: {}
 
 jobs:
-  move:
-    name: Move the site branch
-    # A run on any other branch would publish work that has not been through the merge queue.
-    if: ${{ github.ref == 'refs/heads/develop' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions: {}
-    steps:
-      - name: Create a token for the release bot
-        id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          app-id: ${{ secrets.RELEASE_BOT_APP_ID }}
-          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
-          permission-contents: write
-
-      - name: Move the site branch to this commit
-        shell: bash
-        env:
-          GH_TOKEN: ${{ steps.app.outputs.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          # gh prints the body of an error response, such as the 404 for a branch that does not exist yet, on stdout, so
-          # whether the branch exists is read from the exit status and never from the text.
-          current=""
-          if ! current="$(gh api "repos/$REPO/git/ref/heads/site" --jq .object.sha 2>/dev/null)"; then
-            current=""
-          fi
-          if [ "$current" = "$GITHUB_SHA" ]; then
-            echo "The site branch is already at $GITHUB_SHA, so there is nothing new to publish. To publish this commit again, re-run the last Docs run of the push to site." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          if [ -n "$current" ]; then
-            # force=false: the move must be a fast-forward, so a commit that is not ahead of the branch stops here.
-            gh api --method PATCH "repos/$REPO/git/refs/heads/site" -f sha="$GITHUB_SHA" -F force=false
-          else
-            gh api --method POST "repos/$REPO/git/refs" -f ref="refs/heads/site" -f sha="$GITHUB_SHA"
-          fi
-          echo "The site branch is now at $GITHUB_SHA. The Docs workflow builds and publishes it." >> "$GITHUB_STEP_SUMMARY"
+  publish:
+    name: Publish the site
+    permissions:
+      contents: read
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/publish-site.yml@ef9a4d1d529ce5b971e2fe21dba59dc39b233d75 # v0.1.40
+    secrets:
+      RELEASE_BOT_APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
+      RELEASE_BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}

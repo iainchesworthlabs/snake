@@ -19,7 +19,9 @@ The Plan job reads `.github/ci/plan.json`. A change to documentation only builds
 the plan does not recognise builds everything.
 
 Publishing the site needs no CI at all: a push to the branch `site` runs `docs.yml` and nothing else, because `ci.yml`
-runs for pull requests, the merge queue and `develop` ([Publishing the site](#publishing-the-site)).
+runs for pull requests, the merge queue and `develop` ([Publishing the site](#publishing-the-site)). A push to
+`develop` that changes a site file also starts `publish-site.yml`, which waits for the owner's approval before it
+publishes ([Publishing the site between releases](#publishing-the-site-between-releases)).
 
 ## The ESP32-P4 libraries
 
@@ -140,7 +142,7 @@ Both run in the **Site** job of `ci.yml`, which `CI Status` waits for, and `tool
 precheck (the page check is skipped there when `mkdocs-material` is not installed:
 `pip install -r requirements/docs.txt`). Their unit tests are `tools/tests/test_check_site.py`: the Site job runs them, and
 CTest runs them as `tools.site_checks` with the label `unit` when Python 3 is found (the tests that run the palette checker
-skip themselves without Node).
+skip themselves without Node). `tools/tests/test_publish_site.py` runs with them and checks the wiring of the publication.
 
 #### Pictures on the pages
 
@@ -169,17 +171,17 @@ A change to a page needs no changelog fragment: the pages are under `docs/` and 
 | Pull request closed | The preview is deleted. |
 | Push to the branch `site` | The site is synced to `snake/` of the bucket with `--delete` and the path is invalidated, through the production role (`snake/*` only). It refuses any other ref. |
 
-A merge to `develop` does **not** publish. The branch `site` holds the commit of `develop` that the site was last built from,
-and only `publish-site.yml` moves it. To publish what `develop` holds, with no release and no CI:
+A merge to `develop` does not publish by itself. The branch `site` holds the commit that the site was last built from, and
+two things move it, both with the release bot's App token (a push made with `GITHUB_TOKEN` does not start workflows):
 
-```bash
-gh workflow run publish-site.yml --ref develop
-```
+- **A release** moves `site` to the tag, once the release exists: the job `site` of `release.yml`, which is the shared
+  `site-move.yml` of `icl-common-infra` ([The site](releasing.md#the-site)). A release candidate moves it too, so the site
+  describes the latest release.
+- **A pages-only change** goes live between releases with `publish-site.yml` ([below](#publishing-the-site-between-releases)).
 
-The workflow fast-forwards `site` to the tip of `develop` with the release bot's App token (a push made with `GITHUB_TOKEN`
-does not start workflows), and refuses to run on any other branch or to move `site` backwards. The push starts `docs.yml`
-and nothing else. What `develop` holds has been through the merge queue already, and a change to pages alone plans no build
-there. To publish the same commit again, re-run the Docs run of the last push to `site`.
+Every push to `site` starts `docs.yml` and nothing else. The job `guard` (the shared `site-guard.yml`) checks the push
+first: it may change site files and nothing else, unless it moves `site` to a release. The pages are built and deployed
+only when it passes.
 
 The `site-publish-only` ruleset lets the release bot, and nothing else, create or move `site`, with no deletion and no
 force push, because the company site's deploy role trusts a push to that branch. `branch-names` lets the name `site` exist.
@@ -191,13 +193,64 @@ to `main`, and the short-lived deploy on a push to `develop`. The setup is the o
    `iainchesworthlabs/snake`, its numeric repository id, the role `icl-site-deploy-snake`), and run the site stack's
    `cdk deploy`. The role then trusts a push to `site` and a pull request of this repository, and no longer a push to `develop`.
 2. Set the repository secrets `DOCS_ROLE_ARN`, `DOCS_PREVIEW_ROLE_ARN`, `DOCS_BUCKET` and `DOCS_DISTRIBUTION_ID` from the stack's
-   outputs.
+   outputs. The release bot's `RELEASE_BOT_APP_ID` and `RELEASE_BOT_PRIVATE_KEY` have to reach the repository too.
 3. Apply the rulesets: `branch-names` (updated) and `site-publish-only` (new, with the release bot's App id in place of
    `__RELEASE_BOT_APP_ID__`). `site-publish-only` may be applied before or after the first publish; `branch-names` must come first.
-4. Run `gh workflow run publish-site.yml --ref develop`. If the production deploy fails, the job *Explain a failed deploy*
-   says what to check.
-5. Point the repository's homepage (and `homepage` and `pages` in `.github/repo-settings.json`) at
+4. Create the environment `site-release` with the owner as its required reviewer ([below](#publishing-the-site-between-releases)).
+5. Make the branch `site`: a release creates it. Until it exists `publish-site.yml` says so and publishes nothing. If the
+   production deploy fails, the job *Explain a failed deploy* says what to check.
+6. Point the repository's homepage (and `homepage` and `pages` in `.github/repo-settings.json`) at
    `https://iainchesworthlabs.com/snake/` and turn Pages off.
+
+#### Publishing the site between releases
+
+A release moves `site`, so a fix to a page would wait for the next release. `publish-site.yml` puts a change that touches
+only site files live without a release and without the application CI. The whole flow is the shared one of
+`icl-common-infra` (`docs/using.md`, "Publishing the site between releases"), the same in every repository that has a site.
+
+**The site paths.** `tools/docs/site_paths.json` is the one list of what the pages are made of: each published page of
+`docs/` by name, `docs/theme.css`, `docs/assets/`, `mkdocs.yml`, `requirements/docs.txt` and `tools/docs/`. The `paths:`
+of the push trigger in `publish-site.yml` is the same list. `tools/tests/test_publish_site.py` fails when the two differ,
+when a file that MkDocs publishes is missing from them, and when they take in the game, its build or a developer page. A
+new page goes in both. To take a page down between releases, delete the file and leave its line in the list, so that the
+publish deletes it from `site` too. The list leaves out `docs/design/` (the build reads the game's font from it, and a test
+reads the colour tokens), the developer pages, the source, the build files, the workflows and the changelog.
+
+**What the workflow does.** A push to `develop` that changes a site path starts it, and so does a run by hand:
+
+```bash
+gh workflow run publish-site.yml --ref develop
+```
+
+1. `plan` compares the site paths of that commit with the site paths of `site` and writes the files that would change into
+   the job summary (A added, M changed, D deleted). When nothing differs it says so and the run ends.
+2. `release` runs in the environment `site-release` and waits there until the owner approves it. Then it makes one commit:
+   the tree of `site` with each file under a site path replaced by its version in that commit, with `site` as its only
+   parent. It pushes the commit to `site`, never forced, so the push is a fast-forward or it fails.
+3. The push starts `docs.yml`, which builds and deploys.
+
+Runs go one at a time, in the order of the pushes, and a run that is waiting is not cancelled by a later one. Each run
+publishes the site files of the commit that started it, so approve the newest run when there is more than one. A run whose
+commit is already in the history of `site` (a release was cut after it) publishes nothing. To publish the same commit
+again, re-run the Docs run of the last push to `site`.
+
+**A workflow reaches `site` with a release.** A push to `site` runs `docs.yml` as it is on `site`, so a change to
+`docs.yml` takes effect at the next release, not at the next publish.
+
+**The environment `site-release`.** The workflows name it and the owner creates it, because a pull request does not change
+repository settings. Without a required reviewer the environment does not wait, and the workflow publishes at once. This
+makes it, with the person who runs it as the reviewer (PowerShell):
+
+```powershell
+$id = gh api user --jq .id
+$body = ConvertTo-Json -Compress -Depth 5 -InputObject @{ reviewers = @(@{ type = "User"; id = [int]$id }); deployment_branch_policy = $null }
+$file = Join-Path $env:TEMP "site-release.json"
+[System.IO.File]::WriteAllText($file, $body, (New-Object System.Text.UTF8Encoding($false)))
+gh api --method PUT repos/iainchesworthlabs/snake/environments/site-release --input $file
+Remove-Item $file
+```
+
+Approve a waiting run in Actions (*Publish the site*, *Review deployments*) or in the GitHub mobile app.
 
 ## Required checks
 
