@@ -128,6 +128,10 @@ add_executable(snake_theme_tests
     ../src/theme/theme.hpp
     ../src/theme/tokens.hpp)
 set_target_properties(snake_theme_tests PROPERTIES AUTOMOC ON)
+if(ICL_SANITIZERS MATCHES "address")
+    # The system's fontconfig leaks some of its own memory when a font is added; see the file.
+    target_sources(snake_theme_tests PRIVATE sanitizer_defaults.cpp)
+endif()
 snake_add_font_resources(snake_theme_tests)
 target_include_directories(snake_theme_tests PRIVATE ../src)
 target_compile_definitions(snake_theme_tests PRIVATE

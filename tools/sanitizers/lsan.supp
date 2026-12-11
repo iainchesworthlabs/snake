@@ -1,7 +1,0 @@
-# LeakSanitizer suppressions. Each entry has a reason.
-#
-# The system's fontconfig keeps 320 bytes of its configuration and never frees them. It is
-# loaded the first time Qt adds an application font or resolves a default family, so the
-# stack differs between tests and the library is named, not a function. Nothing in this
-# repository calls fontconfig, so no leak of its own can hide behind this.
-leak:libfontconfig.so
