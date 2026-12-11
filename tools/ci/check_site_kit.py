@@ -68,12 +68,15 @@ def check_palette(root: Path) -> list[str]:
     theme = root / THEME
     if not theme.is_file():
         return [f"{THEME} is missing"]
+    # Resolved, because the checker does nothing and exits 0 when it is started through a link (the macOS temporary
+    # folder is one): it compares the path it was given with the path it was loaded from.
+    checker = (root / KIT / "kit" / "check-palette.mjs").resolve()
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp) / SLUG
         folder.mkdir()
         shutil.copyfile(theme, folder / "theme.css")
         result = subprocess.run(
-            [node, str(root / KIT / "kit" / "check-palette.mjs"), "--shell", str(root / KIT / "icl.css"), str(folder / "theme.css")],
+            [node, str(checker), "--shell", str(root / KIT / "icl.css"), str(folder / "theme.css")],
             capture_output=True, text=True, check=False,
         )
     if result.returncode != 0:
