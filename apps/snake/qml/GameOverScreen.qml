@@ -141,7 +141,10 @@ FocusScope {
                             anchors.left: parent.left
                             spacing: 4
 
+                            // One height in every script, like the lines under it: this label sets the panel's height.
                             Text {
+                                lineHeightMode: Text.FixedHeight
+                                lineHeight: panel.lineHeight
                                 color: Theme.ink
                                 font.pixelSize: 15
                                 font.weight: Font.Medium
