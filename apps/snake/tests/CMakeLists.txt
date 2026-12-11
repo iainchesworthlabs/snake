@@ -71,6 +71,7 @@ add_executable(snake_viewmodel_tests
     ../src/viewmodel/ui_events.cpp
     ../src/viewmodel/ui_events.hpp)
 set_target_properties(snake_viewmodel_tests PROPERTIES AUTOMOC ON)
+snake_add_sanitizer_defaults(snake_viewmodel_tests)
 # The device's own accelerometer and motor, for the operating system this is built for.
 icl_platform_sources(snake_viewmodel_tests DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src/device")
 # A computer's gamepads come from SDL, which the test of them drives with a virtual one.
@@ -110,6 +111,7 @@ add_executable(snake_board_tests
     ../src/viewmodel/game_view_model.cpp
     ../src/viewmodel/game_view_model.hpp)
 set_target_properties(snake_board_tests PROPERTIES AUTOMOC ON)
+snake_add_sanitizer_defaults(snake_board_tests)
 target_include_directories(snake_board_tests PRIVATE ../src)
 target_link_libraries(snake_board_tests
     PRIVATE snake::input snake::sim Qt6::Quick Catch2::Catch2 icl::warnings icl::coverage)
@@ -128,10 +130,7 @@ add_executable(snake_theme_tests
     ../src/theme/theme.hpp
     ../src/theme/tokens.hpp)
 set_target_properties(snake_theme_tests PROPERTIES AUTOMOC ON)
-if(ICL_SANITIZERS MATCHES "address")
-    # The system's fontconfig leaks some of its own memory when a font is added; see the file.
-    target_sources(snake_theme_tests PRIVATE sanitizer_defaults.cpp)
-endif()
+snake_add_sanitizer_defaults(snake_theme_tests)
 snake_add_font_resources(snake_theme_tests)
 target_include_directories(snake_theme_tests PRIVATE ../src)
 target_compile_definitions(snake_theme_tests PRIVATE

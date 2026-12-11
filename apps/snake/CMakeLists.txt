@@ -244,6 +244,16 @@ function(snake_add_ui_module target)
     icl_relax_generated_warnings(${target})
 endfunction()
 
+# What a sanitizer must be told about the libraries a Qt program runs on. It is compiled into the program because
+# catch_discover_tests gives a test only the first variable of an ENVIRONMENT list.
+function(snake_add_sanitizer_defaults target)
+    if(ICL_SANITIZERS MATCHES "address|thread")
+        target_sources(${target} PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/tests/sanitizer_defaults.cpp")
+        target_compile_definitions(${target} PRIVATE
+            SNAKE_TSAN_SUPPRESSIONS="${PROJECT_SOURCE_DIR}/tools/sanitizers/tsan.supp")
+    endif()
+endfunction()
+
 qt_add_executable(snake_app src/main.cpp)
 # The executable is named snake while the target is snake_app, so the QML module and the target stay distinct. (Not on
 # Android, where the name of the library is the target's: androiddeployqt and the manifest go by it.)
@@ -251,6 +261,7 @@ if(NOT ANDROID)
     set_target_properties(snake_app PROPERTIES OUTPUT_NAME snake)
 endif()
 snake_add_ui_module(snake_app)
+snake_add_sanitizer_defaults(snake_app)
 
 # Translations: the source language and the others of docs/i18n.md. `cmake --build <dir> --target
 # update_translations` refreshes the .ts files from the sources. docs/i18n.md records where each translation came from.
@@ -295,16 +306,12 @@ if(SNAKE_BUILD_TESTS)
     find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
     set(snake_ui_test_environment
         QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QSG_RENDER_LOOP=basic)
-    if(ICL_SANITIZERS MATCHES "thread")
-        # The prebuilt Qt libraries are not instrumented; see the file for the reason.
-        list(APPEND snake_ui_test_environment
-            "TSAN_OPTIONS=suppressions=${PROJECT_SOURCE_DIR}/tools/sanitizers/tsan.supp")
-    endif()
 
     # The screens, run for real: the application's QML module is built into a second executable with the tests, which
     # load Main.qml in an off-screen window and press the keys and buttons.
     qt_add_executable(snake_ui_tests tests/test_screens.cpp tests/test_screens_main.cpp)
     snake_add_ui_module(snake_ui_tests OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/ui_tests/SnakeApp")
+    snake_add_sanitizer_defaults(snake_ui_tests)
     # The language tests load the compiled catalogues that the application is built with.
     target_compile_definitions(snake_ui_tests PRIVATE SNAKE_QM_DIR="${CMAKE_CURRENT_BINARY_DIR}")
     add_dependencies(snake_ui_tests release_translations)
