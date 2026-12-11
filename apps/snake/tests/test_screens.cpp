@@ -2385,8 +2385,10 @@ constexpr int LANDSCAPE_HEIGHT = 393;
 
 QRectF scene_rect(App& app, const char* name)
 {
-    // The layouts place their items when the window is next polished.
+    // The layouts place their items when the window is next polished. Grabbing a frame polishes it now: after only a
+    // wait, a slow first frame (macOS, while it reads its fonts) is measured before the layout has changed.
     QTest::qWait(20);
+    app.window().grabWindow();
     const QQuickItem* item = app.item(name);
     return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
 }
