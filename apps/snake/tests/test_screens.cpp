@@ -94,8 +94,10 @@ public:
         snake::ui::device::set_accelerometer_factory([] { return std::make_unique<SilentAccelerometer>(); });
         snake::ui::device::set_gamepad_factory([this]
                                                { return std::make_unique<snake::test::ScriptedGamepad>(&m_Pad); });
+        // The tests move the game on by hand. Left to the frames too, it would also move on by however long the machine
+        // takes between two lines of a test, which on a slow one is whole ticks.
         m_Root.reset(component.createWithInitialProperties(
-            {{"windowWidth", width}, {"windowHeight", height}, {"touchDevice", touch_device}}));
+            {{"windowWidth", width}, {"windowHeight", height}, {"touchDevice", touch_device}, {"gameHeld", true}}));
         snake::ui::device::set_accelerometer_factory({});
         snake::ui::device::set_gamepad_factory({});
         m_Window = qobject_cast<QQuickWindow*>(m_Root.get());
@@ -1502,8 +1504,13 @@ TEST_CASE("The food bobs unless reduced motion is on", "[screens][settings]")
     {
         App app;
         app.start_classic();
-        QTest::qWait(300);
-        CHECK(app.item("board")->property("foodLift").toDouble() > 0.0);
+        // The food goes up and down, so one look can find it at the bottom: look until it is up.
+        const auto lift = [&app] { return app.item("board")->property("foodLift").toDouble(); };
+        for (int i = 0; i < 300 && lift() <= 0.0; ++i)
+        {
+            QTest::qWait(10);
+        }
+        CHECK(lift() > 0.0);
     }
     {
         App app;
@@ -3083,8 +3090,6 @@ TEST_CASE("The Shed button is there only in Hot potato, and wakes when there is 
         app.game().advance((app.game().session().tick_interval_ms() + 1) / 1000.0);
     }
     REQUIRE(app.game().canShed());
-    // Nothing waits from here on, so that no frame runs: it would tell the game about the real time that the steps above
-    // took, and nothing steers those ticks. The button and the fuse follow the game at once.
     CHECK(app.item("shedButton")->isEnabled());
     CHECK(app.item("fuseTrack")->opacity() == Catch::Approx(1.0));
     CHECK(app.item("fuseBar")->width() < app.item("fuseTrack")->width());

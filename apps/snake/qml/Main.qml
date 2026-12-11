@@ -10,6 +10,8 @@ Window {
     property string saveFile
     // True on a device with a touch screen.
     property bool touchDevice
+    // The frames do not move the game on. The tests set it, to move the game on by hand.
+    property bool gameHeld
 
     width: windowWidth
     height: windowHeight
@@ -150,7 +152,8 @@ Window {
             // The tilt is read first, so that a turn is in place for the tick that the frame runs. While it is calibrated the
             // game is held, and the frames only move the wait on.
             inputModel.update(frameTime);
-            gameModel.advance(frameTime);
+            if (!root.gameHeld)
+                gameModel.advance(frameTime);
         }
     }
 
