@@ -300,6 +300,11 @@ if(SNAKE_BUILD_TESTS)
         list(APPEND snake_ui_test_environment
             "TSAN_OPTIONS=suppressions=${PROJECT_SOURCE_DIR}/tools/sanitizers/tsan.supp")
     endif()
+    if(ICL_SANITIZERS MATCHES "address")
+        # The system's fontconfig leaks some of its own memory; see the file.
+        list(APPEND snake_ui_test_environment
+            "LSAN_OPTIONS=suppressions=${PROJECT_SOURCE_DIR}/tools/sanitizers/lsan.supp")
+    endif()
 
     # The screens, run for real: the application's QML module is built into a second executable with the tests, which
     # load Main.qml in an off-screen window and press the keys and buttons.
