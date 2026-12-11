@@ -94,8 +94,10 @@ public:
         snake::ui::device::set_accelerometer_factory([] { return std::make_unique<SilentAccelerometer>(); });
         snake::ui::device::set_gamepad_factory([this]
                                                { return std::make_unique<snake::test::ScriptedGamepad>(&m_Pad); });
+        // The tests move the game on by hand. Left to the frames too, it would also move on by however long the machine
+        // takes between two lines of a test, which on a slow one is whole ticks.
         m_Root.reset(component.createWithInitialProperties(
-            {{"windowWidth", width}, {"windowHeight", height}, {"touchDevice", touch_device}}));
+            {{"windowWidth", width}, {"windowHeight", height}, {"touchDevice", touch_device}, {"gameHeld", true}}));
         snake::ui::device::set_accelerometer_factory({});
         snake::ui::device::set_gamepad_factory({});
         m_Window = qobject_cast<QQuickWindow*>(m_Root.get());
@@ -1502,8 +1504,13 @@ TEST_CASE("The food bobs unless reduced motion is on", "[screens][settings]")
     {
         App app;
         app.start_classic();
-        QTest::qWait(300);
-        CHECK(app.item("board")->property("foodLift").toDouble() > 0.0);
+        // The food goes up and down, so one look can find it at the bottom: look until it is up.
+        const auto lift = [&app] { return app.item("board")->property("foodLift").toDouble(); };
+        for (int i = 0; i < 300 && lift() <= 0.0; ++i)
+        {
+            QTest::qWait(10);
+        }
+        CHECK(lift() > 0.0);
     }
     {
         App app;
@@ -2385,8 +2392,10 @@ constexpr int LANDSCAPE_HEIGHT = 393;
 
 QRectF scene_rect(App& app, const char* name)
 {
-    // The layouts place their items when the window is next polished.
+    // The layouts place their items when the window is next polished. Grabbing a frame polishes it now: after only a
+    // wait, a slow first frame (macOS, while it reads its fonts) is measured before the layout has changed.
     QTest::qWait(20);
+    app.window().grabWindow();
     const QQuickItem* item = app.item(name);
     return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
 }
@@ -3068,9 +3077,10 @@ TEST_CASE("The Shed button is there only in Hot potato, and wakes when there is 
     CHECK_FALSE(app.item("shedButton")->isEnabled());
     CHECK(app.item("fuseTrack")->opacity() < 1.0);
 
-    // The computer player plays until a bomb is swallowed, one tick for each step, and begins again when a game ends.
-    bool found = false;
-    for (int tick = 0; tick < 20000 && !found; ++tick)
+    // The computer player plays until a swallowed bomb has moved far enough from the head to be shed, one tick for each
+    // step, and begins again when a game ends. It steers every step: each game is a random one, and a step left to run
+    // straight on can hit a wall.
+    for (int tick = 0; tick < 20000 && !app.game().canShed(); ++tick)
     {
         if (app.game().state() != State::Running)
         {
@@ -3078,25 +3088,14 @@ TEST_CASE("The Shed button is there only in Hot potato, and wakes when there is 
         }
         static_cast<void>(app.game().turn(snake::sim::autoplay(app.game().session().simulation())));
         app.game().advance((app.game().session().tick_interval_ms() + 1) / 1000.0);
-        found = app.game().hasBomb();
     }
-    REQUIRE(found);
-    app.game().advance((app.game().session().tick_interval_ms() + 1) / 1000.0);
     REQUIRE(app.game().canShed());
-    // The steps above took real time that no frame has seen. The first frame would tell the game about all of it at once,
-    // and on a slow machine that is enough ticks to end the game. Pausing stops the frames, and resuming starts them again
-    // from now.
-    app.game().pause();
-    app.game().resume();
-    REQUIRE(app.game().canShed());
-    QTest::qWait(20);
     CHECK(app.item("shedButton")->isEnabled());
     CHECK(app.item("fuseTrack")->opacity() == Catch::Approx(1.0));
     CHECK(app.item("fuseBar")->width() < app.item("fuseTrack")->width());
 
     app.click("shedButton");
     CHECK_FALSE(app.game().hasBomb());
-    QTest::qWait(20);
     CHECK_FALSE(app.item("shedButton")->isEnabled());
 }
 

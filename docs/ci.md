@@ -23,6 +23,10 @@ runs for pull requests, the merge queue and `develop` ([Publishing the site](#pu
 `develop` that changes a site file also starts `publish-site.yml`, which waits for the owner's approval before it
 publishes ([Publishing the site between releases](#publishing-the-site-between-releases)).
 
+The CodeQL build runs with CMake's C++ module scan off, which the shared `codeql.yml` sets, because CodeQL skips
+every file compiled with the flags the scan adds and the run still passes. The log of the `Analyze (cpp)` job says
+how much was read: `CodeQL scanned N out of M C++ files`.
+
 ## The ESP32-P4 libraries
 
 `esp32-libraries.yml` builds the portable libraries (`libs/sim`, `libs/input`, `libs/audio`, `libs/profile`) with Espressif's
