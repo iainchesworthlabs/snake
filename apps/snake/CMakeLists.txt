@@ -307,6 +307,13 @@ if(SNAKE_BUILD_TESTS)
     set(snake_ui_test_environment
         QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QSG_RENDER_LOOP=basic)
 
+    # With MSVC's AddressSanitizer the screens draw about twenty times slower, and a test that goes through every
+    # language takes minutes.
+    set(snake_ui_test_timeout 120)
+    if(MSVC AND ICL_SANITIZERS MATCHES "address")
+        set(snake_ui_test_timeout 600)
+    endif()
+
     # The screens, run for real: the application's QML module is built into a second executable with the tests, which
     # load Main.qml in an off-screen window and press the keys and buttons.
     qt_add_executable(snake_ui_tests tests/test_screens.cpp tests/test_screens_main.cpp)
@@ -319,7 +326,7 @@ if(SNAKE_BUILD_TESTS)
     catch_discover_tests(snake_ui_tests
         PROPERTIES
             LABELS ui
-            TIMEOUT 120
+            TIMEOUT ${snake_ui_test_timeout}
             ENVIRONMENT "${snake_ui_test_environment}")
 
     # Starts the real application without a display, waits for the first frame and exits.
