@@ -15,10 +15,10 @@ Apple for review. The text comes from the game as it is on `develop`, and every 
 | Achievements | Twelve are on `develop` since 20 November 2026, with the Achievements screen, the copy to Game Center and the twelve images. The four leaderboards and the twelve achievements were made in App Store Connect on 22 December 2026 (run 50979996052). They are not on the version yet, and nothing of them has been recorded as seen on a device. |
 | Bundle identifier | `com.iainchesworthlabs.snake`. The app record is named **ICL Snake** (the name under the icon is Snake). |
 | Signing | App Store profile, Apple Distribution certificate and the App Store Connect API key are set as secrets. `SIGN_IOS_UPLOAD=true` and `SIGN_IOS_ADHOC=true` are set; upload wins. |
-| Last iOS build | Release workflow run 50980002137 (22 December 2026) built version 1.0.0, build 29, from `develop` and uploaded it to TestFlight. It is older than the profiler, the still title screen and the edge of the blueberry, so another build follows. |
+| Last iOS build | Release workflow run 51056511668 (22 December 2026) makes version 1.0.0, build 32, from `develop` for TestFlight. It is the one for the test plan: it has the shorter end of a game and the profiler that opens again after the background. |
 | On a device | The owner is trying the TestFlight build on an iPhone 17 (19 November 2026) and plans to try it on an iPad. Until results are written into the test plan below, nothing about how it plays on a device is recorded. |
-| Version in the source | `1.0.0` in `CMakeLists.txt` and `vcpkg.json`, and `CHANGELOG.md` has its section. The changes since are fragments in `changelog.d/`: assemble them, and set the date to the day of the tag. |
-| The record | Text, links, categories, price, countries, age rating, App Privacy, content rights and the review contact are in. Game Center is ticked for the version, and build 29 is on it until the build of the tag replaces it. Missing: the screenshots, the accessibility labels, and the leaderboards and achievements in the review submission. |
+| Version in the source | `1.0.0` in `CMakeLists.txt` and `vcpkg.json`, and `CHANGELOG.md` has its section. Set its date, and the one in `docs/whats-new.md`, to the day of the tag. |
+| The record | Text, links, categories, price, countries, age rating, App Privacy, content rights and the review contact are in. Game Center is ticked for the version, and build 29 is on it until the build of the tag replaces it. The six iPhone and six iPad screenshots are in. Missing: the accessibility labels, and the leaderboards and achievements in the review submission. |
 | Privacy and support pages | Live at `https://iainchesworthlabs.com/snake/privacy/` and `.../support/`. |
 
 ## The order of the work

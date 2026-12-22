@@ -9,7 +9,7 @@ description: "What has been added to Snake so far."
 </div></section>
 
 <section class="sk-text">
-<h2>Version 1.0.0, 22 December 2026</h2>
+<h2>Version 1.0.0, 23 December 2026</h2>
 <p>The first release. The packages for Linux, macOS and Windows are on <a href="https://github.com/iainchesworthlabs/snake/releases">GitHub</a>.</p>
 <ul>
 <li>Four modes: Easy, Classic, Portals and Hot potato</li>
