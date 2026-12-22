@@ -3,7 +3,7 @@
 All notable changes are listed here. Each release section is assembled from the
 fragments in `changelog.d/`.
 
-## [1.0.0] - 2026-12-22
+## [1.0.0] - 2026-12-23
 
 ### Added
 
@@ -64,3 +64,7 @@ fragments in `changelog.d/`.
 - **Reduced motion stills the title screen.** With reduced motion on, the game that plays itself on the title screen is now a still picture, as the rest of the game already had no shake and no bobbing food.
 
 - **The game over panel no longer touches the button under it.** With the phone on its side on an Apple device, the panel in Japanese and Chinese grew until it met the Save score or Play again button.
+
+- **Smoother at the end of a game.** The save and Game Center no longer share a frame with the crash, the phone's motor is made ready when a game starts, and boards on screens you cannot see are no longer drawn, which saves some battery.
+
+- **The profiler can be reached after the game was in the background.** iOS closes the profiler's port when it suspends the game. The game now opens it again when you come back, so Tracy connects without a restart.
