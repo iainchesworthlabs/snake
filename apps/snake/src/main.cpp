@@ -136,7 +136,7 @@ int main(int argc, char* argv[])
     snake::ui::device::set_default_haptics(haptics.get());
 
     // Game Center, for a phone whose player is signed in to it. A computer has none.
-    const auto game_center = snake::ui::device::make_game_center();
+    const auto game_center = snake::ui::store_scene_wanted() ? nullptr : snake::ui::device::make_game_center();
     snake::ui::device::set_default_game_center(game_center.get());
 
     QQmlApplicationEngine engine;

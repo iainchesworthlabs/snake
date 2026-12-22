@@ -134,6 +134,11 @@ bool show(const Scene& scene, const QString& name)
 
 } // namespace
 
+bool store_scene_wanted()
+{
+    return qEnvironmentVariableIsSet("SNAKE_STORE_SCENE");
+}
+
 void show_store_scene(QQmlApplicationEngine& engine)
 {
     const QString name = qEnvironmentVariable("SNAKE_STORE_SCENE");
