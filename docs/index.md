@@ -14,7 +14,7 @@ description: "Steer the snake, eat the blueberries and get on the leaderboard. F
 <a class="icl-button icl-button--ghost" href="how-to-play/">How to play</a>
 </div>
 <ul class="sk-platforms" aria-label="Where Snake runs">
-<li><strong>Windows, macOS and Linux</strong><span>Download from GitHub, pre-release</span></li>
+<li><strong>Windows, macOS and Linux</strong><span>Download from GitHub</span></li>
 <li><strong>iPhone and iPad</strong><span>Coming to the App Store, iOS 18 or later</span></li>
 <li><strong>ESP32-P4 board</strong><span>A hobby build, no download</span></li>
 </ul>
@@ -67,7 +67,7 @@ description: "Steer the snake, eat the blueberries and get on the leaderboard. F
 <h2>Get Snake</h2>
 <ul class="sk-platform-cards">
 <li>
-<p class="sk-state">Pre-release</p>
+<p class="sk-state">Version 1.0.0</p>
 <h3>Windows, macOS and Linux</h3>
 <p>A package for each, on GitHub. Each comes with checksums and signatures. The macOS app is not signed or notarised yet, and the Windows files are test-signed.</p>
 <a class="icl-button" href="https://github.com/iainchesworthlabs/snake/releases">Packages on GitHub</a>
