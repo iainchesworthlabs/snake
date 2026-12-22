@@ -49,6 +49,8 @@ for runtime in fit:
         if name in names:
             print(runtime["identifier"], names[name])
             sys.exit(0)
+for runtime in runtimes:
+    print(runtime["name"], runtime.get("supportedArchitectures"), file=sys.stderr)
 sys.exit("no iOS runtime here runs x86_64 on one of: " + ", ".join(wanted))
 ' "$@"
 }

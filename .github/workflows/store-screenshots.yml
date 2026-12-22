@@ -24,9 +24,11 @@ permissions: {}
 env:
   VCPKG_DISABLE_METRICS: "1"
 
+# Two runners: the game is built with the Xcode it is released with, whose Simulators run arm64 programs only, and Qt's
+# libraries for the Simulator are x86_64 only. The pictures are taken on an Intel runner, whose Simulators run them.
 jobs:
-  screenshots:
-    name: Store screenshots (iOS Simulator)
+  build:
+    name: Build for the iOS Simulator
     runs-on: xcode-27
     timeout-minutes: 90
     permissions:
@@ -73,13 +75,47 @@ jobs:
       - name: Build
         run: cmake --build --preset ios-simulator
 
-      - name: Take the pictures
+      # In an archive of its own, which keeps the executable bit.
+      - name: Pack the application
         shell: bash
         run: |
           set -euo pipefail
           app="$(find build/ios-simulator -name snake.app -type d | head -n 1)"
           [ -n "$app" ] || { echo "::error::no snake.app under build/ios-simulator"; exit 1; }
-          bash tools/store/capture.sh "$app" store-screenshots
+          tar -czf snake-simulator.tar.gz -C "$(dirname "$app")" snake.app
+
+      - name: Hand the application over
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snake-simulator
+          path: snake-simulator.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  screenshots:
+    name: Store screenshots (iOS Simulator)
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch the application
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: snake-simulator
+
+      - name: Take the pictures
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -xzf snake-simulator.tar.gz
+          bash tools/store/capture.sh snake.app store-screenshots
 
       - name: Keep the pictures
         if: always()
