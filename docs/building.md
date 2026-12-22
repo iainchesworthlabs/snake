@@ -126,6 +126,9 @@ and the compiled icons.
 
 To build without Qt, configure with `-DSNAKE_BUILD_GUI=OFF`; only the library and its tests are built.
 
+`-DSNAKE_STORE_SCENES=ON` lets the application start on a screen named by the environment variable `SNAKE_STORE_SCENE`, for
+the App Store pictures. It is off, and no release turns it on.
+
 ## Presets
 
 ```bash
@@ -144,6 +147,7 @@ ctest --preset linux-debug
 | `macos-release`, `windows-msvc-release`, `windows-msvc-asan` | Platform builds |
 | `android-arm64-debuggable`, `android-arm64-release` | An Android package (above) |
 | `ios-release` | An iOS bundle, unsigned (above) |
+| `ios-simulator` | The game for the iOS Simulator, for the App Store pictures (`SNAKE_STORE_SCENES`); never released |
 
 The Debug and Release presets, except Android's, inherit the hidden `tracy` preset, which builds Tracy's client from the overlay
 port `cmake/ports/tracy`. [Profiling with Tracy](profiling.md) says when it runs and how to connect.

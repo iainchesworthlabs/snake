@@ -5,19 +5,20 @@ Store Connect (the text is here to copy), what to check in TestFlight, and what 
 **Submit for Review**. The build itself is described in [Installing on an iPhone or iPad](ios-install.md) and
 [Releasing](releasing.md); the signing pieces are in `docs/ios-signing.md` of `icl-common-infra`.
 
-Nothing here has been entered in App Store Connect. The text is drafted from the game as it is on `develop`, and every
-claim in it is one the [privacy](privacy.md), [features](features.md) and [how to play](how-to-play.md) pages already make.
+The record in App Store Connect was filled in from this page on 22 December 2026 and is a draft: nothing has been sent to
+Apple for review. The text comes from the game as it is on `develop`, and every claim in it is one the [privacy](privacy.md), [features](features.md) and [how to play](how-to-play.md) pages already make.
 
 ## Where things stand
 
 | | State |
 |---|---|
-| Achievements | Twelve are on `develop` since 20 November 2026, with the Achievements screen, the copy to Game Center and the twelve images. The checks of that pull request passed: the Linux builds, the sanitiser build, coverage, and an unsigned compile for iOS. Nothing of them has been seen on a device, and none is entered in App Store Connect. |
+| Achievements | Twelve are on `develop` since 20 November 2026, with the Achievements screen, the copy to Game Center and the twelve images. The four leaderboards and the twelve achievements were made in App Store Connect on 22 December 2026 (run 50979996052). They are not on the version yet, and nothing of them has been recorded as seen on a device. |
 | Bundle identifier | `com.iainchesworthlabs.snake`. The app record is named **ICL Snake** (the name under the icon is Snake). |
 | Signing | App Store profile, Apple Distribution certificate and the App Store Connect API key are set as secrets. `SIGN_IOS_UPLOAD=true` and `SIGN_IOS_ADHOC=true` are set; upload wins. |
-| Last iOS build | Release workflow run 40599773635 (27 October 2026) built version 0.2.0, build 23, signed for the App Store, and had Apple validate it. Look in TestFlight to see whether it was uploaded. |
+| Last iOS build | Release workflow run 50980002137 (22 December 2026) built version 1.0.0, build 29, from `develop` and uploaded it to TestFlight. It is older than the profiler, the still title screen and the edge of the blueberry, so another build follows. |
 | On a device | The owner is trying the TestFlight build on an iPhone 17 (19 November 2026) and plans to try it on an iPad. Until results are written into the test plan below, nothing about how it plays on a device is recorded. |
-| Version in the source | `0.2.0` in `CMakeLists.txt` and `vcpkg.json`. A `v1.0.0` tag stops at its first job until both say `1.0.0` and `CHANGELOG.md` has a `## [1.0.0]` section. |
+| Version in the source | `1.0.0` in `CMakeLists.txt` and `vcpkg.json`, and `CHANGELOG.md` has its section. The changes since are fragments in `changelog.d/`: assemble them, and set the date to the day of the tag. |
+| The record | Text, links, categories, price, countries, age rating, App Privacy, content rights and the review contact are in. Game Center is ticked for the version, and build 29 is on it until the build of the tag replaces it. Missing: the screenshots, the accessibility labels, and the leaderboards and achievements in the review submission. |
 | Privacy and support pages | Live at `https://iainchesworthlabs.com/snake/privacy/` and `.../support/`. |
 
 ## The order of the work
@@ -64,14 +65,14 @@ nothing in this plan is done for you.
 |---|---|
 | Name | ICL Snake (30 characters at most, and unique across the App Store) |
 | Subtitle | A snake game with four modes (28 of 30) |
-| Primary category | Games, then **Arcade** (the game's `LSApplicationCategoryType` is `public.app-category.arcade-games`) |
-| Secondary category | Games, then **Action**, or none |
-| Price | Free, in every storefront, or the price the owner sets. The FAQ has an `OWNER DECISION` comment for it. |
-| Availability | All countries and regions, unless the owner wants fewer |
+| Primary category | Games, with **Action** and **Casual**. Apple no longer offers Arcade here (the game's `LSApplicationCategoryType` is still `public.app-category.arcade-games`) |
+| Secondary category | None |
+| Price | Free, in every storefront (decided on 22 December 2026) |
+| Availability | 174 countries and regions, and new ones as Apple adds them. Mainland China is left out: Apple asks there for a security assessment and a declaration about AI content |
 | Privacy Policy URL | `https://iainchesworthlabs.com/snake/privacy/` |
 | Support URL | `https://iainchesworthlabs.com/snake/support/` |
 | Marketing URL | `https://iainchesworthlabs.com/snake/` |
-| Copyright | `2026 Iain Chesworth Labs contributors` (the game's own text is "Copyright (C) Iain Chesworth Labs contributors") |
+| Copyright | `2026 Iain Chesworth` (the game's own text is "Copyright (C) Iain Chesworth Labs contributors") |
 | Version | 1.0.0 |
 | Age rating | See below |
 | Content rights | The sounds and tunes are made in code and the art is made for the game; the font and the libraries are third-party, under licences listed in the package's `THIRD-PARTY-NOTICES.txt`. Confirm that you hold the rights you need before ticking. |
@@ -130,21 +131,18 @@ pasting. The count of achievements and the two named in the description come fro
 Answer Apple's questionnaire on the screen: its questions change from year to year. The answers that follow from the game:
 no gambling, no contests, no chat or messaging, no user-generated content, no web browsing (the About screen opens the
 source page in the browser, which is the system's), no purchases, no mature or sexual material, no profanity, no
-medical content, no realistic violence. **Cartoon or fantasy violence is the owner's judgement:** Hot potato has a bomb
-food, and a snake that meets a wall or itself flashes and ends the game. No character is shown hurt. "None" is a
-defensible answer; if the owner is unsure, "Infrequent or mild" is the safer one, and it only changes the rating if
-Apple's scale puts it above the lowest.
+medical content, no realistic violence. Cartoon or fantasy violence is answered **None**, which the owner decided on
+22 December 2026: Hot potato has a bomb food, and a snake that meets a wall or itself flashes and ends the game, but no
+character is shown hurt. The rating is **4+**. ("Infrequent or mild" gave 9+.)
 
 ### App Privacy ("nutrition label")
 
 *App Privacy, then Get Started.* The game has no analytics, no advertising and no account, and no code of its own or
 from a third party sends anything anywhere. Two things leave the device, both to Apple's Game Center and only when the
 player is signed in to it: the score of each finished game with its mode, and which achievements have been earned, with a
-percentage for the two blueberry counts (the [privacy page](privacy.md) says so). **How App Store Connect wants
-that declared I have not confirmed.** My understanding is that data Game Center itself handles is Apple's and the
-developer does not declare it, which would leave **Data Not Collected**; if the form asks about it (gameplay content, or a
-user ID, linked to the player, not used for tracking), answer what it asks and change the policy page to match. Decide
-this on the screen, not from this page. The game keeps one file on the device
+percentage for the two blueberry counts (the [privacy page](privacy.md) says so). Apple says that a developer does not
+declare the data that Apple collects; its page does not name Game Center, so that it is covered is our reading. The answer
+is **Data Not Collected**, which the owner approved and which was published on 22 December 2026. The game keeps one file on the device
 ([Privacy](privacy.md), "What the game keeps"). Tilt reads the motion sensor while a game is on and does not keep the
 readings. Apple's validation of the 0.2.0 build passed the privacy declarations of the libraries in it; check that again
 on the 1.0.0 build.
@@ -177,8 +175,12 @@ the game (a separate pull request), not something to put in the notes.
 ### Screenshots
 
 Apple needs real screenshots of the app, taken on a device or in the Simulator. The pictures on the website are renders
-of the game's phone layout on a computer and are the wrong sizes and not allowed here. Take them from the TestFlight build:
-make-believe names on the leaderboard, as the website's pictures have, never a real name.
+of the game's phone layout on a computer and are the wrong sizes and not allowed here. `store-screenshots.yml` takes them:
+it builds the game for the iOS Simulator, starts it on each screen and keeps the pictures as the artifact
+`store-screenshots`. The names on the leaderboard are made up (MAYA, LEO, JUNO, KAI, POPPY, SAM), and the games are played by
+the title screen's player. Look at every picture before it is uploaded.
+
+    gh workflow run store-screenshots.yml --ref develop
 
 | Device | Required | Size (portrait) |
 |---|---|---|
@@ -239,9 +241,8 @@ Steps, in this order, because the second one gates the build:
       version. **The first achievements of an app go to review with an app version**, as the leaderboards do; ones added
       after 1.0.0 can be submitted on their own. The workflow never does this step, and never submits anything.
 
-   **The workflow has not been run against Apple yet.** Its first run may stop at a request Apple refuses; it says
-   why, and what it made before that stays made, so a second run carries on. If it cannot be made to work in time, the
-   tables below and `components.json` have everything to enter by hand.
+   The workflow made all of them on 22 December 2026. What is left is to add them to the
+   review submission, with **Add for Review** on the page of each one.
 
    The four leaderboards, each **classic**, score format integer, sorted high to low, best score:
 
@@ -294,11 +295,11 @@ repository does not show that for any of them yet:
 |---|---|---|
 | VoiceOver | Buttons, switches and mode cards carry names and roles (`Accessible.*` in `apps/snake/qml`). The board has none beyond a pane. It has never been tried with VoiceOver. | Try the whole path with VoiceOver on: title, play, pause, game over, name entry, leaderboard, Settings. Whether a game can be played with it is a real question. |
 | Voice Control | Not tried | Say each button's name on a device |
-| Larger Text | The game draws its own text; not checked | Set the largest text size and look at every screen |
+| Larger Text | The screens are a fixed layout that is scaled to the display, so the text does not follow the device's size | Do not declare |
 | Dark Interface | The game has its own look and does not follow the device's | Do not declare |
-| Differentiate Without Color Alone | Not checked | Look at the modes, the food, the tilt indicator and the unlock state without colour |
-| Sufficient Contrast | The site's colours are measured; the game's are not | Measure the game's, or do not declare |
-| Reduced Motion | A switch in Settings, set from the device's setting on a first run | Check on the device that the setting is followed and shake and flashing stop |
+| Differentiate Without Color Alone | From the code: a chosen mode has a tick, a locked one a padlock, a switch shows its position, and one portal of a pair has a dot | Look at every screen on a device with a grey-scale filter on |
+| Sufficient Contrast | Measured from the design tokens: text is 5:1 or better and the blueberry has an edge of 5.3:1, but the coral of the snake is 2.1 to 2.5:1 against the board, and Apple asks for 3:1 | Do not declare until the snake is changed |
+| Reduced Motion | A switch in Settings, set from the device's setting on a first run. It stops the shake, the flashing, the bobbing food and the game on the title screen | Check on the device that the setting is followed and all four stop |
 | Captions, Audio Descriptions | The game has no speech or video | Not applicable |
 
 Declare nothing that has not been tried. The [accessibility page](accessibility.md) says the same ("Not tested yet"): after
@@ -405,7 +406,7 @@ the notch or the home indicator, or a leaderboard that is lost.
   but a reviewer or a user who cannot sign in has no other route. The support page has an `OWNER DECISION` comment.
 - **The translations** are machine-made and unread by speakers of the languages ([i18n](i18n.md)). The store text says
   "eight languages", which is true; the owner decides whether the store page should also say how they were made.
-- **Price.**
+- **Decided on 22 December 2026:** the app is free, and goes to every country and region that needs no extra paperwork.
 
 ## After approval
 
@@ -414,5 +415,4 @@ the notch or the home indicator, or a leaderboard that is lost.
   Store" and "Not out yet". Also change the same wording in `docs/features.md`, `docs/faq.md`, `docs/press.md` and
   `docs/whats-new.md` (which also has a version and date to fill in), and the `site_description` in `mkdocs.yml`.
 - Put the real iPhone and iPad screenshots in the home page card and on the press page.
-- Add the price to the FAQ if there is one.
 - Update [Installing on an iPhone or iPad](ios-install.md), which says the game is not in the App Store.

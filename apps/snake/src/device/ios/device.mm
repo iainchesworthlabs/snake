@@ -286,8 +286,10 @@ void lock_orientation(bool locked)
         const Class delegate = [UIApplication.sharedApplication.delegate class];
         if (delegate != Nil)
         {
-            class_replaceMethod(delegate, @selector(application:supportedInterfaceOrientationsForWindow:),
-                                reinterpret_cast<IMP>(&supported_orientations), "Q@:@@");
+            // Through a plain function pointer: the compiler for the Simulator warns of the cast straight to IMP.
+            const auto method = reinterpret_cast<IMP>(reinterpret_cast<void (*)()>(&supported_orientations));
+            class_replaceMethod(delegate, @selector(application:supportedInterfaceOrientationsForWindow:), method,
+                                "Q@:@@");
             installed = true;
         }
     }

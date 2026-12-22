@@ -259,10 +259,18 @@ function(snake_add_sanitizer_defaults target)
     endif()
 endfunction()
 
+# A build that takes the App Store pictures can be started on one of the screens they show. No other build has that code.
+if(SNAKE_STORE_SCENES)
+    set(snake_store_scene_source src/scene/store_scene.cpp)
+else()
+    set(snake_store_scene_source src/scene/store_scene_none.cpp)
+endif()
 qt_add_executable(snake_app
     src/main.cpp
     src/profiling/frame_profiler.cpp
-    src/profiling/frame_profiler.hpp)
+    src/profiling/frame_profiler.hpp
+    src/scene/store_scene.hpp
+    ${snake_store_scene_source})
 # 0 or 1, read as a value (main.cpp), never by #if.
 target_compile_definitions(snake_app PRIVATE SNAKE_DEBUG_BUILD=$<CONFIG:Debug>)
 # The executable is named snake while the target is snake_app, so the QML module and the target stay distinct. (Not on

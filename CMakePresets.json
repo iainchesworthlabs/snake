@@ -154,6 +154,20 @@
         "CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY": "",
         "CMAKE_BUILD_TYPE": "Release"
       }
+    },
+    {
+      "name": "ios-simulator",
+      "displayName": "iOS Simulator (x86_64, Release), for the App Store pictures",
+      "description": "The application for the iOS Simulator, which can start on a screen of the App Store pictures (SNAKE_STORE_SCENES, tools/store/capture.sh). Qt's libraries for the Simulator are x86_64 only, so a Mac with Apple silicon runs it under Rosetta. Never released.",
+      "inherits": [
+        "ios-release"
+      ],
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x64-ios",
+        "CMAKE_OSX_SYSROOT": "iphonesimulator",
+        "CMAKE_OSX_ARCHITECTURES": "x86_64",
+        "SNAKE_STORE_SCENES": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -167,7 +181,8 @@
     { "name": "windows-msvc-asan", "configurePreset": "windows-msvc-asan" },
     { "name": "android-arm64-release", "configurePreset": "android-arm64-release" },
     { "name": "android-arm64-debuggable", "configurePreset": "android-arm64-debuggable" },
-    { "name": "ios-release", "configurePreset": "ios-release", "configuration": "Release" }
+    { "name": "ios-release", "configurePreset": "ios-release", "configuration": "Release" },
+    { "name": "ios-simulator", "configurePreset": "ios-simulator", "configuration": "Release" }
   ],
   "testPresets": [
     { "name": "linux-debug", "configurePreset": "linux-debug", "output": { "outputOnFailure": true } },
