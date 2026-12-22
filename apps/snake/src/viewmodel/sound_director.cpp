@@ -3,6 +3,7 @@
 
 #include "platform/sound_sink.hpp"
 #include "snake/audio/tunes.hpp"
+#include "snake/profiling/zones.hpp"
 #include "viewmodel/game_view_model.hpp"
 #include "viewmodel/profile_view_model.hpp"
 #include "viewmodel/ui_events.hpp"
@@ -86,6 +87,7 @@ void SoundDirector::play(audio::Effect effect)
 {
     if (m_Sink != nullptr && sound_on())
     {
+        SNAKE_PROFILE_ZONE("sound: play effect");
         m_Sink->play(effect);
     }
 }
@@ -121,6 +123,7 @@ void SoundDirector::update_music()
         return;
     }
     m_Tune = wanted;
+    SNAKE_PROFILE_ZONE("sound: change music");
     if (wanted)
     {
         m_Sink->play_music(*wanted);

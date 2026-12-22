@@ -138,6 +138,7 @@ int main(int argc, char* argv[])
     QTranslator translator;
     if (translator.load(QStringLiteral(":/i18n/snake_%1.qm").arg(choice.code)))
     {
+        SNAKE_PROFILE_ZONE("app: use translation");
         QGuiApplication::installTranslator(&translator);
     }
 
@@ -150,13 +151,16 @@ int main(int argc, char* argv[])
     snake::ui::AudioOutput audio;
     const auto device =
         parser.isSet(smoke_test) ? snake::ui::AudioOutput::Device::NONE : snake::ui::AudioOutput::Device::SYSTEM;
-    if (audio.start(device))
     {
-        snake::ui::set_default_sound_sink(&audio);
-    }
-    else
-    {
-        qWarning() << "No audio output could be opened. The game is silent.";
+        SNAKE_PROFILE_ZONE("app: open sound");
+        if (audio.start(device))
+        {
+            snake::ui::set_default_sound_sink(&audio);
+        }
+        else
+        {
+            qWarning() << "No audio output could be opened. The game is silent.";
+        }
     }
 
     // The motor of a phone. A computer has none, and nothing buzzes.

@@ -26,6 +26,9 @@ namespace
 class AndroidHaptics final : public Haptics
 {
 public:
+    // The vibrator service has nothing to get ready.
+    void prepare() override {}
+
     void tap() override
     {
         vibrate(15, 90);

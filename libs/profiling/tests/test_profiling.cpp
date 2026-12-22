@@ -8,6 +8,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <chrono>
+#include <string>
 #include <thread>
 
 namespace
@@ -40,6 +41,12 @@ TEST_CASE("waiting for a profiler that was not started returns at once", "[profi
     CHECK(std::chrono::steady_clock::now() - began < std::chrono::seconds{1});
 }
 
+TEST_CASE("listening again starts nothing", "[profiling]")
+{
+    snake::profiling::listen_again();
+    CHECK_FALSE(snake::profiling::started());
+}
+
 TEST_CASE("zones, frames, plots and messages are harmless while the profiler is not running", "[profiling]")
 {
     int other_total = 0;
@@ -47,6 +54,8 @@ TEST_CASE("zones, frames, plots and messages are harmless while the profiler is 
     CHECK(counted_work(10) == 45);
     SNAKE_PROFILE_FRAME();
     SNAKE_PROFILE_MESSAGE("test: a message nobody records");
+    const std::string text = "test: another";
+    SNAKE_PROFILE_MESSAGE_TEXT(text.data(), text.size());
     other.join();
     CHECK(other_total == 499500);
     CHECK_FALSE(snake::profiling::started());

@@ -16,7 +16,9 @@
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QTimer>
 #include <QVariantList>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -99,6 +101,10 @@ class ProfileViewModel : public QObject
     Q_PROPERTY(QVariantList standing READ standing NOTIFY standingChanged FINAL)
 
 public:
+    /// How long after a game ends its result is written: a few frames, so that the write is not in the frame of the
+    /// crash. A new save file and the end of the program do not wait for it.
+    static constexpr std::chrono::milliseconds WRITE_DELAY{100};
+
     /// The time of the end of a game, in seconds since 1 January 1970 UTC.
     using Clock = std::function<std::int64_t()>;
     /// Says whether the system asks for less motion.
@@ -129,6 +135,12 @@ public:
     /// Tests give the time and what the system asks for. On a first run, with a save file set, the reduced-motion
     /// setting starts on when the system asks for less motion.
     ProfileViewModel(Clock clock, MotionPreference motion_preference, QObject* parent = nullptr);
+    /// Writes what the last game left to write.
+    ~ProfileViewModel() override;
+    ProfileViewModel(const ProfileViewModel&) = delete;
+    ProfileViewModel& operator=(const ProfileViewModel&) = delete;
+    ProfileViewModel(ProfileViewModel&&) = delete;
+    ProfileViewModel& operator=(ProfileViewModel&&) = delete;
 
     [[nodiscard]] GameViewModel* game() const noexcept
     {
@@ -304,7 +316,11 @@ private:
     void on_state_changed();
     /// The best score of `mode`: the leaderboard's, or the waiting score when that is higher.
     [[nodiscard]] std::uint32_t best_of(sim::Mode mode) const noexcept;
+    /// Writes the save file now and tells QML.
     void write();
+    /// Writes what waits for WRITE_DELAY to pass, if anything does, and tells nobody.
+    void finish_write();
+    void save_data();
     /// Changes the settings through `change`, then writes them and tells QML when something is different.
     template <typename Change>
     void change_settings(Change change);
@@ -322,6 +338,7 @@ private:
     QString m_LoadStatus;
     QString m_WriteStatus = QStringLiteral("nothing written yet");
     bool m_Writing = false;
+    QTimer m_WriteSoon;
     std::optional<Pending> m_Pending;
     profile::PlayerName m_Name;
     bool m_NewBest = false;

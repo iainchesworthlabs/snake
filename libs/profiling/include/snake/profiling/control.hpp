@@ -19,6 +19,11 @@ namespace snake::profiling
 /// promise. Switching profiling off takes effect at the next launch.
 void start();
 
+/// Opens the profiler's port again. iOS takes the port from a program that it suspends, and Tracy does not notice, so
+/// nothing could connect until the program was started again. Call it when the program comes back from the background.
+/// A profiler that is connected stays connected. Does nothing when the profiler was not started.
+void listen_again();
+
 /// Whether start() was called.
 [[nodiscard]] bool started() noexcept;
 

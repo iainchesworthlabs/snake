@@ -20,6 +20,10 @@ namespace
 class RecordingHaptics final : public Haptics
 {
 public:
+    void prepare() override
+    {
+        ++prepares;
+    }
     void tap() override
     {
         ++taps;
@@ -29,6 +33,7 @@ public:
         ++thuds;
     }
 
+    int prepares = 0;
     int taps = 0;
     int thuds = 0;
 };
@@ -79,13 +84,16 @@ TEST_CASE("A real game that crashes into the wall knocks once", "[haptics]")
     game.setMode(GameViewModel::Mode::Classic);
     HapticsDirector director(&haptics);
     director.setGame(&game);
+    CHECK(haptics.prepares == 0);
     game.start();
+    CHECK(haptics.prepares == 1);
     for (int i = 0; i < 40 && game.state() == GameViewModel::State::Running; ++i)
     {
         game.advance(0.15);
     }
     REQUIRE(game.state() == GameViewModel::State::GameOver);
     CHECK(haptics.thuds == 1);
+    CHECK(haptics.prepares == 1);
 }
 
 TEST_CASE("Without haptics nothing happens and nothing breaks", "[haptics]")
@@ -93,9 +101,11 @@ TEST_CASE("Without haptics nothing happens and nothing breaks", "[haptics]")
     GameViewModel game(counting_seeds());
     HapticsDirector director(static_cast<Haptics*>(nullptr));
     director.setGame(&game);
+    game.start();
     emit game.tickEvent(Event::Ate);
     emit game.tickEvent(Event::Crashed);
     snake::ui::device::NoHaptics none;
+    none.prepare();
     none.tap();
     none.thud();
     SUCCEED();

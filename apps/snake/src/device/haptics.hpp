@@ -15,6 +15,8 @@ public:
     Haptics& operator=(Haptics&&) = delete;
     virtual ~Haptics() = default;
 
+    /// Gets the motor ready, so that the first tap does not wait for it in the middle of a frame. A game is starting.
+    virtual void prepare() = 0;
     /// A short light tap: the snake ate.
     virtual void tap() = 0;
     /// A longer, harder knock: the snake crashed.
@@ -25,6 +27,7 @@ public:
 class NoHaptics final : public Haptics
 {
 public:
+    void prepare() override {}
     void tap() override {}
     void thud() override {}
 };

@@ -7,6 +7,7 @@
 #include "snake/profile/leaderboard.hpp"
 #include "snake/profile/player_name.hpp"
 #include "snake/profile/unlocks.hpp"
+#include "snake/profiling/zones.hpp"
 #include "snake/sim/mode.hpp"
 #include "snake/sim/scoring.hpp"
 #include "snake/sim/tally.hpp"
@@ -72,6 +73,14 @@ ProfileViewModel::ProfileViewModel(Clock clock, MotionPreference motion_preferen
     : QObject(parent), m_Clock(std::move(clock)), m_MotionPreference(std::move(motion_preference)),
       m_Modes(m_Data.unlocks, this), m_Achievements(m_Data.achievements, this), m_Board(m_Data.leaderboards, this)
 {
+    m_WriteSoon.setSingleShot(true);
+    m_WriteSoon.setInterval(WRITE_DELAY);
+    connect(&m_WriteSoon, &QTimer::timeout, this, &ProfileViewModel::write);
+}
+
+ProfileViewModel::~ProfileViewModel()
+{
+    finish_write();
 }
 
 void ProfileViewModel::setGame(GameViewModel* game)
@@ -130,6 +139,7 @@ void ProfileViewModel::on_state_changed()
 
 void ProfileViewModel::record_game(sim::Mode mode, std::uint32_t score, const sim::Tally& tally)
 {
+    SNAKE_PROFILE_ZONE("profile: record game");
     // The score of the board before this game: a game that was never saved does not count.
     const profile::Leaderboard& board = m_Data.leaderboards.of(mode);
     const std::uint32_t best = board.best_score();
@@ -174,7 +184,8 @@ void ProfileViewModel::record_game(sim::Mode mode, std::uint32_t score, const si
     const std::optional<std::size_t> place = board.rank_for(score);
     set_pending(place ? std::optional(Pending{.mode = mode, .score = score, .unix_seconds = m_Clock(), .place = *place})
                       : std::nullopt);
-    write();
+    // Not in this frame, which has the crash to show: a write takes a third of a frame on a phone.
+    m_WriteSoon.start();
 
     emit bestChanged();
     emit resultChanged();
@@ -191,6 +202,7 @@ void ProfileViewModel::setSaveFile(const QString& path)
     {
         return;
     }
+    finish_write();
     m_File.reset();
     m_Writing = false;
     m_LoadStatus = QStringLiteral("no save file (kept in memory)");
@@ -251,10 +263,26 @@ void ProfileViewModel::setSaveFile(const QString& path)
 
 void ProfileViewModel::write()
 {
-    if (!m_Writing)
+    // This writes everything, so a write that waits has nothing left to do.
+    m_WriteSoon.stop();
+    if (m_Writing)
     {
-        return;
+        save_data();
+        emit saveFileChanged();
     }
+}
+
+void ProfileViewModel::finish_write()
+{
+    if (m_WriteSoon.isActive() && m_Writing)
+    {
+        save_data();
+    }
+    m_WriteSoon.stop();
+}
+
+void ProfileViewModel::save_data()
+{
     if (!m_File->save(m_Data))
     {
         qWarning() << "The save file could not be written:" << m_File->path();
@@ -264,7 +292,6 @@ void ProfileViewModel::write()
     {
         m_WriteStatus = QStringLiteral("last write ok");
     }
-    emit saveFileChanged();
 }
 
 QString ProfileViewModel::saveStatus() const

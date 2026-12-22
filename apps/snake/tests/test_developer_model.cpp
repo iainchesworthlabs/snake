@@ -30,6 +30,7 @@ struct FakeProfiler
     bool connected = false;
     int starts = 0;
     std::chrono::milliseconds waited{0};
+    int listens = 0;
 
     snake::ui::Profiler hooks()
     {
@@ -39,12 +40,14 @@ struct FakeProfiler
                     started = true;
                     ++starts;
                 },
-                [this] { return started; }, [this] { return connected; },
+                [this] { return started; },
+                [this] { return connected; },
                 [this](std::chrono::milliseconds timeout)
                 {
                     waited = timeout;
                     return connected;
-                }};
+                },
+                [this] { ++listens; }};
     }
 };
 
@@ -134,6 +137,40 @@ TEST_CASE("The screen hears when a computer connects", "[developer]")
     model.refresh();
     CHECK(changed.count() == 1);
     CHECK(model.profilingStatus() == "connected");
+}
+
+TEST_CASE("Coming back to the game opens the profiler's port again, if it runs", "[developer]")
+{
+    FakeProfiler profiler;
+    DeveloperModel model(profiler.hooks());
+    const QSignalSpy changed(&model, &DeveloperModel::awayChanged);
+    CHECK_FALSE(model.away());
+    model.setAway(true);
+    CHECK(model.away());
+    model.setAway(false);
+    CHECK(profiler.listens == 0);
+
+    profiler.started = true;
+    model.setAway(false); // it was not away
+    CHECK(profiler.listens == 0);
+    model.setAway(true);
+    CHECK(profiler.listens == 0);
+    model.setAway(false);
+    CHECK(profiler.listens == 1);
+    CHECK(changed.count() == 4);
+}
+
+TEST_CASE("The model says once that a screen shows", "[developer]")
+{
+    FakeProfiler profiler;
+    DeveloperModel model(profiler.hooks());
+    const QSignalSpy changed(&model, &DeveloperModel::screenChanged);
+    model.setScreen("title");
+    model.setScreen("title");
+    CHECK(model.screen() == "title");
+    CHECK(changed.count() == 1);
+    model.setScreen("settings");
+    CHECK(changed.count() == 2);
 }
 
 TEST_CASE("Waiting for Tracy is for one launch and starts nothing now", "[developer]")

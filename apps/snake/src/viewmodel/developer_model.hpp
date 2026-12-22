@@ -55,6 +55,7 @@ struct Profiler
     std::function<bool()> started;
     std::function<bool()> connected;
     std::function<bool(std::chrono::milliseconds)> wait_for_connection;
+    std::function<void()> listen_again;
 };
 
 /// The program's own profiler (snake::profiling).
@@ -88,6 +89,12 @@ class DeveloperModel : public QObject
     Q_PROPERTY(QString profilingStatus READ profilingStatus NOTIFY changed FINAL)
     /// Whether the next launch starts the profiler and waits up to LAUNCH_WAIT for Tracy. Once, then it is off again.
     Q_PROPERTY(bool waitNextLaunch READ waitNextLaunch WRITE setWaitNextLaunch NOTIFY changed FINAL)
+    /// Whether the game is put away (a phone's home button, another program in front). Coming back opens the profiler's
+    /// port again, which iOS takes from a program it suspends.
+    Q_PROPERTY(bool away READ away WRITE setAway NOTIFY awayChanged FINAL)
+    /// The name of the screen that shows, such as "title" or "settings". A message on Tracy's timeline says each one,
+    /// so that a recording tells what the player was doing.
+    Q_PROPERTY(QString screen READ screen WRITE setScreen NOTIFY screenChanged FINAL)
     /// LAUNCH_WAIT in seconds.
     Q_PROPERTY(int launchWaitSeconds READ launchWaitSeconds CONSTANT FINAL)
 
@@ -111,6 +118,16 @@ public:
     [[nodiscard]] bool waitNextLaunch() const;
     /// It starts nothing now.
     void setWaitNextLaunch(bool on);
+    [[nodiscard]] bool away() const noexcept
+    {
+        return m_Away;
+    }
+    void setAway(bool away);
+    [[nodiscard]] QString screen() const
+    {
+        return m_Screen;
+    }
+    void setScreen(const QString& name);
     [[nodiscard]] static int launchWaitSeconds() noexcept;
 
     /// Looks at the profiler again. The screen asks every second while it shows, because Tracy says nothing when a
@@ -119,12 +136,16 @@ public:
 
 signals:
     void changed();
+    void awayChanged();
+    void screenChanged();
 
 private:
     Profiler m_Profiler;
     device::BuildChannel m_Channel = device::BuildChannel::RELEASE;
     QString m_SettingsFile;
     QString m_SeenStatus;
+    bool m_Away = false;
+    QString m_Screen;
 };
 
 } // namespace snake::ui
