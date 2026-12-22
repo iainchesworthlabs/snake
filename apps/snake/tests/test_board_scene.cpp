@@ -288,6 +288,10 @@ TEST_CASE("The food is a blue berry with a highlight and a leaf, and it bobs", "
     CHECK(colour_at(resting, in_cell(layout, food, 16, 16)) == opaque(tokens::FOOD));
     CHECK(colour_at(resting, in_cell(layout, food, 11, 11)) == opaque(tokens::FOOD_HIGHLIGHT));
     CHECK(colour_at(resting, in_cell(layout, food, 15, 0)) == opaque(tokens::LEAF));
+    // A cream edge parts the blue from the teal of the board, on both sides and below.
+    CHECK(colour_at(resting, in_cell(layout, food, 3, 16)) == opaque(tokens::SURFACE));
+    CHECK(colour_at(resting, in_cell(layout, food, 28, 16)) == opaque(tokens::SURFACE));
+    CHECK(colour_at(resting, in_cell(layout, food, 16, 28)) == opaque(tokens::SURFACE));
     // The corners of the cell are empty, and the lower right of the berry is in shade.
     CHECK(colour_at(resting, in_cell(layout, food, 1, 1)) == 0);
     const QRgb shade = colour_at(resting, in_cell(layout, food, 22, 22));

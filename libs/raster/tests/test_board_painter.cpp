@@ -110,6 +110,8 @@ TEST_CASE("The food is a blue ball with a highlight and a green leaf, and it ris
     CHECK(probe(rest, CELL, {2, 2}, 16, 16) == rgb565(palette::FOOD));
     CHECK(probe(rest, CELL, {2, 2}, 11, 11) == rgb565(palette::FOOD_HIGHLIGHT));
     CHECK(probe(rest, CELL, {2, 2}, 16, 1) == rgb565(palette::LEAF));
+    // A cream edge parts the blue from the teal of the board.
+    CHECK(probe(rest, CELL, {2, 2}, 3, 16) == rgb565(palette::SURFACE));
 
     // Lifted by 5 pixels the ball is higher: where it was at the bottom edge it is now the board.
     Canvas lifted(CELL);

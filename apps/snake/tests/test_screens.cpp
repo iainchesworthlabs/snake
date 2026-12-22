@@ -1942,6 +1942,27 @@ TEST_CASE("The demo stops when the title goes", "[screens][attract]")
     CHECK(app.demo().session().simulation().ticks() == ticks);
 }
 
+TEST_CASE("The demo is a still picture with reduced motion", "[screens][attract]")
+{
+    App app;
+    app.profile().setReducedMotion(true);
+    QTest::qWait(50);
+    const auto ticks = app.demo().session().simulation().ticks();
+    QQuickItem* board = app.item("demoBoard");
+    const qreal place = board->y();
+    QTest::qWait(400);
+    CHECK(app.demo().session().simulation().ticks() == ticks);
+    CHECK(board->y() == place);
+
+    // It goes on when the switch is turned off again.
+    app.profile().setReducedMotion(false);
+    for (int i = 0; i < 100 && app.demo().session().simulation().ticks() == ticks; ++i)
+    {
+        QTest::qWait(20);
+    }
+    CHECK(app.demo().session().simulation().ticks() > ticks);
+}
+
 TEST_CASE("The demo does not use the seeds of the real game", "[screens][attract]")
 {
     App first;

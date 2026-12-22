@@ -55,7 +55,7 @@ FocusScope {
         }
 
         // The attract mode: the game playing itself on a board that scrolls to keep the head in view, in the frame of
-        // the design. It plays only while the title shows.
+        // the design. It plays only while the title shows, and is a still picture with reduced motion.
         GameViewModel {
             id: demo
 
@@ -64,7 +64,7 @@ FocusScope {
         }
 
         FrameAnimation {
-            running: root.visible
+            running: root.visible && !root.profile.reducedMotion
             onTriggered: demo.advance(frameTime)
         }
 

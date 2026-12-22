@@ -1,0 +1,1 @@
+**Reduced motion stills the title screen.** With reduced motion on, the game that plays itself on the title screen is now a still picture, as the rest of the game already had no shake and no bobbing food.
