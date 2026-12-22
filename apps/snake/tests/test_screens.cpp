@@ -11,6 +11,7 @@
 #include "snake/audio/tunes.hpp"
 #include "snake/input/sample_source.hpp"
 #include "snake/profile/achievements.hpp"
+#include "snake/profiling/control.hpp"
 #include "snake/sim/autoplayer.hpp"
 #include "snake/sim/mode.hpp"
 #include "snake/source_info.hpp"
@@ -49,8 +50,8 @@
 #include <Qt>
 #include <algorithm>
 #include <array>
-#include <cstdlib>
 #include <cstdint>
+#include <cstdlib>
 #include <memory>
 #include <optional>
 #include <string>
@@ -1571,6 +1572,45 @@ TEST_CASE("About shows the version, the licence, the source and the revision", "
     CHECK(app.text_of("aboutSaveStatus").startsWith("Saves: "));
 }
 
+TEST_CASE("The Developer screen is on About in a TestFlight build and after five taps in the others",
+          "[screens][developer]")
+{
+    App app;
+    app.click("settingsButton");
+    app.click("aboutButton");
+    CHECK_FALSE(app.shows("developerButton"));
+    app.window().setProperty("buildChannel", "app_store");
+    CHECK_FALSE(app.shows("developerButton"));
+    app.window().setProperty("buildChannel", "testflight");
+    CHECK(app.shows("developerButton"));
+
+    app.window().setProperty("buildChannel", "app_store");
+    for (int tap = 0; tap < 5; ++tap)
+    {
+        CHECK_FALSE(app.shows("developerButton"));
+        QTest::mouseClick(&app.window(), Qt::LeftButton, Qt::NoModifier, app.centre_of(app.item("aboutVersion")));
+    }
+    REQUIRE(app.shows("developerButton"));
+    static_cast<void>(app.render());
+    app.click("developerButton");
+    CHECK(app.shows("developerScreen"));
+    CHECK_FALSE(app.shows("aboutScreen"));
+    // A build with Tracy has the switches and one without says so. Nothing was started, whatever the build.
+    CHECK(app.shows("profilingToggle") == snake::profiling::available());
+    CHECK(app.shows("launchWaitToggle") == snake::profiling::available());
+    CHECK(app.shows("noProfiler") != snake::profiling::available());
+    CHECK(app.focus_name() == (snake::profiling::available() ? "profilingToggle" : "developerBackButton"));
+    CHECK(app.text_of("profilingStatus").startsWith("Off."));
+    CHECK_FALSE(app.item("profilingToggle")->property("checked").toBool());
+    CHECK_FALSE(snake::profiling::started());
+
+    app.press(Qt::Key_Escape);
+    CHECK(app.shows("aboutScreen"));
+    app.click("developerButton");
+    app.click("developerBackButton");
+    CHECK(app.shows("aboutScreen"));
+}
+
 TEST_CASE("About shows a commit as seven characters and a tag as it is", "[screens][about]")
 {
     using snake::ui::AboutInfo;
@@ -1759,8 +1799,8 @@ TEST_CASE("The burst of a food is drawn on the board and goes", "[screens][effec
     const QImage before = app.render();
     const int leaf_before = count_pixels(before, rgb_of(tokens::LEAF));
     // The game runs on while the test waits for each picture, and the board draws the snake between its cells, so the
-    // edge of the snake can put a pixel or two more or less of leaf green into one picture than into the other. The burst
-    // is a dozen pixels or so, well clear of that.
+    // edge of the snake can put a pixel or two more or less of leaf green into one picture than into the other. The
+    // burst is a dozen pixels or so, well clear of that.
     constexpr int DRAWING_NOISE = 2;
 
     emit app.game().tickEvent(GameViewModel::Event::Ate);
@@ -2052,6 +2092,32 @@ void fill_the_profile(App& app)
 }
 
 } // namespace
+
+TEST_CASE("About with the Developer button, and the Developer screen, fit upright and lying down",
+          "[screens][developer]")
+{
+    for (const auto& [width, height] : {std::pair{PAGE_WIDTH, PAGE_HEIGHT}, std::pair{852, 393}})
+    {
+        INFO(width << " by " << height);
+        for (const char* code : TESTED_LANGUAGES)
+        {
+            INFO("language " << code);
+            const InLanguage language(code);
+            App app(true, width, height);
+            app.window().setProperty("buildChannel", "testflight");
+            app.click("settingsButton");
+            app.click("aboutButton");
+            for (int tap = 0; tap < 5; ++tap)
+            {
+                QTest::mouseClick(&app.window(), Qt::LeftButton, Qt::NoModifier,
+                                  app.centre_of(app.item("aboutVersion")));
+            }
+            check_fit(app, "about");
+            app.click("developerButton");
+            check_fit(app, "developer");
+        }
+    }
+}
 
 TEST_CASE("The title, the settings and the leaderboard fit in every language", "[screens][languages]")
 {

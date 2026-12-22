@@ -26,6 +26,8 @@ libs/raster/          portable library: paints the board into 16-bit pixels (the
   include/snake/raster/
   src/
   tests/
+libs/profiling/       Tracy's zones and the switch that starts the profiler, or empty ones (profiling.md); public headers,
+                      sources, tests. Its Tracy port is in cmake/ports/, the window's frames in apps/snake/src/profiling/
 libs/core/            Qt-free library: logging, version, window settings; public headers, sources, tests
   include/snake/
   src/

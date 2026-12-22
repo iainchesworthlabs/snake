@@ -13,6 +13,7 @@ exclude_docs: |
   testing.md
   releasing.md
   playtest.md
+  profiling.md
   i18n.md
   prd.md
   roadmap.md

@@ -9,13 +9,15 @@ FocusScope {
     id: root
 
     required property ProfileViewModel profile
-    // How many times the version has been tapped; five show the details for a bug report.
+    required property DeveloperModel developer
+    // How many times the version has been tapped; five show the details for a bug report and the Developer button.
     property int versionTaps: 0
 
     // The player left the screen: the settings show next.
     signal closed
     // The player asked to read a licence: "licence", "notices" or "font".
     signal noticeRequested(string kind)
+    signal developerRequested
 
     onVisibleChanged: {
         if (visible)
@@ -205,6 +207,16 @@ FocusScope {
                 height: page.landscape ? 44 : 50
                 text: qsTr("Open the source page")
                 onClicked: Qt.openUrlExternally(AboutInfo.repositoryUrl)
+            }
+
+            // Always here in a Debug and a TestFlight build. Not translated: see DeveloperScreen.qml.
+            ToyButton {
+                objectName: "developerButton"
+                visible: root.developer.listed || root.versionTaps >= 5
+                width: parent.width
+                height: page.landscape ? 44 : 50
+                text: "Developer"
+                onClicked: root.developerRequested()
             }
         }
     }

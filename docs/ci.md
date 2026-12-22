@@ -27,6 +27,9 @@ The CodeQL build runs with CMake's C++ module scan off, which the shared `codeql
 every file compiled with the flags the scan adds and the run still passes. The log of the `Analyze (cpp)` job says
 how much was read: `CodeQL scanned N out of M C++ files`.
 
+A leg whose preset has Tracy ([Profiling](profiling.md)) names `"vcpkg_features": "profiling"`, which also goes into the key of
+its vcpkg cache, so it never restores a cache that was saved without Tracy.
+
 ## The ESP32-P4 libraries
 
 `esp32-libraries.yml` builds the portable libraries (`libs/sim`, `libs/input`, `libs/audio`, `libs/profile`) with Espressif's
