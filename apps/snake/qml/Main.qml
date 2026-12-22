@@ -35,6 +35,22 @@ Window {
     readonly property string noticeTitle: noticeKind === "licence" ? qsTr("Licence") : noticeKind === "notices" ? qsTr("Third-party notices") : qsTr("Font licence")
     readonly property string noticeBody: noticeKind === "licence" ? AboutInfo.licenceText : noticeKind === "notices" ? AboutInfo.noticesText : AboutInfo.fontLicenceText
 
+    // The name of the screen that shows, for the profiler's timeline.
+    readonly property string shownScreen: {
+        if (overlay !== "")
+            return overlay;
+        switch (gameModel.state) {
+        case GameViewModel.State.Running:
+            return "game";
+        case GameViewModel.State.Paused:
+            return inputModel.calibrating ? "calibration" : "pause";
+        case GameViewModel.State.GameOver:
+            return effectsModel.dying ? "crash" : "game over";
+        default:
+            return "title";
+        }
+    }
+
     function showLeaderboard() {
         overlay = "leaderboard";
     }
@@ -141,6 +157,8 @@ Window {
         objectName: "developer"
         channel: root.buildChannel
         settingsFile: root.developerFile
+        screen: root.shownScreen
+        away: Application.state === Qt.ApplicationSuspended || Application.state === Qt.ApplicationHidden
     }
 
     // The burst when the snake eats, the points that rise, and the shake of a crash.

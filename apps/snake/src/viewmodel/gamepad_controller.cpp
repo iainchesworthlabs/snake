@@ -3,6 +3,7 @@
 
 #include "device/gamepad.hpp"
 #include "snake/input/gamepad_map.hpp"
+#include "snake/profiling/zones.hpp"
 #include "snake/sim/direction.hpp"
 
 #include <QCoreApplication>
@@ -91,6 +92,7 @@ void GamepadController::poll()
     {
         return;
     }
+    SNAKE_PROFILE_ZONE("input: gamepad");
     m_Source->poll([this](const device::GamepadEvent& event) { on_event(event); });
 }
 

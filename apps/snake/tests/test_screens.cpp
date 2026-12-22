@@ -2140,6 +2140,18 @@ TEST_CASE("About with the Developer button, and the Developer screen, fit uprigh
     }
 }
 
+TEST_CASE("The profiler's timeline hears which screen shows", "[screens][developer]")
+{
+    App app;
+    const auto* developer = app.window().findChild<QObject*>("developer");
+    REQUIRE(developer != nullptr);
+    CHECK(developer->property("screen") == "title");
+    app.click("settingsButton");
+    CHECK(developer->property("screen") == "settings");
+    app.click("aboutButton");
+    CHECK(developer->property("screen") == "about");
+}
+
 TEST_CASE("The title, the settings and the leaderboard fit in every language", "[screens][languages]")
 {
     for (const char* code : TESTED_LANGUAGES)

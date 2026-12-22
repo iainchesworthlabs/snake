@@ -172,7 +172,7 @@ add_executable(snake_audio_output_tests
 set_target_properties(snake_audio_output_tests PROPERTIES AUTOMOC OFF)
 target_include_directories(snake_audio_output_tests PRIVATE ../src)
 target_link_libraries(snake_audio_output_tests
-    PRIVATE snake::audio snake::miniaudio Qt6::Core Catch2::Catch2WithMain icl::warnings icl::coverage)
+    PRIVATE snake::audio snake::miniaudio snake::profiling Qt6::Core Catch2::Catch2WithMain icl::warnings icl::coverage)
 catch_discover_tests(snake_audio_output_tests
     PROPERTIES
         LABELS unit

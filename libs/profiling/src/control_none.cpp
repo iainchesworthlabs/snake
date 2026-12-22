@@ -12,6 +12,8 @@ bool available() noexcept
 
 void start() {}
 
+void listen_again() {}
+
 bool started() noexcept
 {
     return false;

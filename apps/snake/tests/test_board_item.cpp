@@ -173,6 +173,53 @@ TEST_CASE("The board follows the game", "[board]")
     }
 }
 
+TEST_CASE("A hidden board is not drawn, and shows the game as it is when it comes back", "[board]")
+{
+    class CountingBoard final : public BoardItem
+    {
+    public:
+        using BoardItem::BoardItem;
+        int paints = 0;
+
+    protected:
+        QSGNode* updatePaintNode(QSGNode* old_node, UpdatePaintNodeData* data) override
+        {
+            ++paints;
+            return BoardItem::updatePaintNode(old_node, data);
+        }
+    };
+
+    GameViewModel game(counting_seeds());
+    game.setMode(GameViewModel::Mode::Classic);
+    Scene scene;
+    scene.board().setGame(&game);
+    CountingBoard hidden(scene.board().parentItem());
+    hidden.setSize(scene.board().size());
+    hidden.setGame(&game);
+    static_cast<void>(scene.render());
+    hidden.setVisible(false);
+    static_cast<void>(scene.render());
+
+    const int before = hidden.paints;
+    REQUIRE(before > 0);
+    const Cell old_head = game.session().simulation().head();
+    game.start();
+    for (int i = 0; i < 3; ++i)
+    {
+        game.advance(0.15);
+        static_cast<void>(scene.render());
+    }
+    REQUIRE(game.session().simulation().head() != old_head);
+    CHECK(hidden.paints == before);
+
+    // The board under it goes, so that only this one can show the snake where it is now.
+    const QImage expected = scene.render();
+    scene.board().setVisible(false);
+    hidden.setVisible(true);
+    CHECK(scene.render() == expected);
+    CHECK(hidden.paints > before);
+}
+
 TEST_CASE("The bonus item is drawn when there is one", "[board]")
 {
     GameViewModel model(counting_seeds(5));

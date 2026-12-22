@@ -44,6 +44,10 @@ network, type the device's address in the Connect field; on an iPhone or iPad it
 Tracy's own list of clients needs Apple's multicast entitlement, which the game does not have, so it does not show an iPhone.
 iOS asks once to allow the local network, and nothing connects until that is allowed.
 
+Keep the game in front while you connect. iOS suspends a game in the background and closes the port it listens on, which Tracy's
+client does not notice by itself. When the game comes back, `DeveloperModel` calls `profiling::listen_again()`, which opens the
+port again.
+
 The profiler listens on TCP port 8086 and announces itself on the local network. Anyone on that network can connect while it
 runs, and sees zone names, timings, and what Tracy says about the device: the processor, the memory, the system version, and the
 user and host names where the system gives them. A zone never holds a player's name or score. The [privacy page](privacy.md) says this
@@ -59,6 +63,7 @@ vcpkg's own port builds Tracy's client without on-demand profiling or a manual l
 - `TRACY_ON_DEMAND`: nothing is recorded until a profiler connects.
 - No `TRACY_ONLY_LOCALHOST`, so that a computer reaches a phone.
 - `TRACY_NO_CRASH_HANDLER`: a crash is the system's to report.
+- `listen-again.patch`: adds `tracy::ListenAgain()`, for the port that iOS took.
 
 ## Zones
 
@@ -68,7 +73,7 @@ vcpkg's own port builds Tracy's client without on-demand profiling or a manual l
 SNAKE_PROFILE_ZONE("save: write");             // to the end of the scope
 SNAKE_PROFILE_FRAME();                         // one frame of the window
 SNAKE_PROFILE_PLOT("gpu: frame ms", gpu_ms);   // a value over time
-SNAKE_PROFILE_MESSAGE("app: something began"); // an event with no duration
+SNAKE_PROFILE_MESSAGE("app: put away");        // an event with no duration
 ```
 
 A name is a string literal, `"<area>: <what>"`, in lower case. Every macro first asks whether the profiler was started, which
@@ -77,10 +82,17 @@ none: they include nothing of the kind.
 
 | Where | Zones |
 |---|---|
-| `main.cpp` | `app: load fonts`, `app: load qml` |
-| View-models | `model: advance` (the ticks of a frame), `model: effects` |
+| `main.cpp` | `app: load fonts`, `app: use translation`, `app: open sound`, `app: load qml` |
+| View-models | `model: advance` (the ticks of a frame), `model: event` (what a bite or a crash sets off), `model: publish` and in it `model: state changed` (what a start, a pause or an end sets off), `model: effects`, `effects: event`, `effects: state`, `profile: record game` |
+| Input | `input: update` (tilt and joystick, each frame), `input: swipe`, `input: joystick`, `input: key`, `input: gamepad`, `input: finish calibration`, `screen: hold orientation` |
+| Sound | `sound: play effect`, `sound: change music`, `sound: render` (the audio thread) |
+| Haptics and Game Center | `haptics: prepare`, `haptics: play`, `game center: state`, `game center: report`, `game center: send score`, `game center: send achievement` |
 | Board | `render: board` |
 | Save file | `save: load`, `save: write` |
+
+Messages mark what the player was doing: `screen: ` and the name of each screen that shows (`shownScreen` in `Main.qml`),
+`app: put away` and `app: came back`. Give a zone to work that can take a noticeable part of a frame or that a slow frame would
+leave unexplained, not to every function: a zone costs a little time in a recording, and a full timeline is hard to read.
 
 `profile_frames()` (`apps/snake/src/profiling/`) marks each frame of the window and plots `render: sync ms`,
 `render: render ms` and `gpu: frame ms`. The GPU's time needs the scene graph's timestamps, which are asked for only when the

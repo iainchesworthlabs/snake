@@ -3,9 +3,12 @@
 
 #include "device/build_channel.hpp"
 #include "snake/profiling/control.hpp"
+#include "snake/profiling/zones.hpp"
 
+#include <QByteArray>
 #include <QSettings>
 #include <QString>
+#include <cstddef>
 #include <optional>
 #include <utility>
 
@@ -116,8 +119,8 @@ bool DeveloperSettings::take_launch_wait() const
 
 Profiler program_profiler()
 {
-    return {&profiling::available, &profiling::start, &profiling::started, &profiling::connected,
-            &profiling::wait_for_connection};
+    return {&profiling::available,           &profiling::start,       &profiling::started, &profiling::connected,
+            &profiling::wait_for_connection, &profiling::listen_again};
 }
 
 bool start_profiler_at_launch(const Profiler& profiler, BuildChannel channel, const DeveloperSettings& settings)
@@ -234,6 +237,40 @@ void DeveloperModel::setWaitNextLaunch(bool on)
     }
     DeveloperSettings(m_SettingsFile).set_launch_wait(on);
     emit changed();
+}
+
+void DeveloperModel::setAway(bool away)
+{
+    if (away == m_Away)
+    {
+        return;
+    }
+    m_Away = away;
+    if (away)
+    {
+        SNAKE_PROFILE_MESSAGE("app: put away");
+    }
+    else
+    {
+        SNAKE_PROFILE_MESSAGE("app: came back");
+        if (m_Profiler.started())
+        {
+            m_Profiler.listen_again();
+        }
+    }
+    emit awayChanged();
+}
+
+void DeveloperModel::setScreen(const QString& name)
+{
+    if (name == m_Screen)
+    {
+        return;
+    }
+    m_Screen = name;
+    const QByteArray text = "screen: " + name.toUtf8();
+    SNAKE_PROFILE_MESSAGE_TEXT(text.constData(), static_cast<std::size_t>(text.size()));
+    emit screenChanged();
 }
 
 int DeveloperModel::launchWaitSeconds() noexcept

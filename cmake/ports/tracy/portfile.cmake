@@ -10,7 +10,9 @@
 #   no TRACY_ONLY_LOCALHOST: the profiler on a computer reaches an iPhone over the local network;
 #   TRACY_NO_CRASH_HANDLER: the system reports a crash (App Store Connect), not Tracy's signal handlers.
 # The source and fix-debug-install-dirs.patch are vcpkg's (baseline 9eec002d, port tracy 0.14.1#1);
-# delayed-init-option.patch exports TRACY_DELAYED_INIT, which Tracy's CMake has no option for. No tool is built.
+# delayed-init-option.patch exports TRACY_DELAYED_INIT, which Tracy's CMake has no option for, and
+# listen-again.patch adds tracy::ListenAgain(), which opens the port again after iOS suspended the program and took it.
+# No tool is built.
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO wolfpld/tracy
@@ -20,6 +22,7 @@ vcpkg_from_github(
     PATCHES
         fix-debug-install-dirs.patch
         delayed-init-option.patch
+        listen-again.patch
 )
 
 vcpkg_cmake_configure(

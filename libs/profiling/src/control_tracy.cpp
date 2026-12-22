@@ -21,6 +21,14 @@ void start()
     std::call_once(once, [] { tracy::StartupProfiler(); });
 }
 
+void listen_again()
+{
+    if (started())
+    {
+        tracy::ListenAgain(); // cmake/ports/tracy/listen-again.patch
+    }
+}
+
 bool started() noexcept
 {
     return TracyIsStarted;

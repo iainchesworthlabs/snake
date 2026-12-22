@@ -343,7 +343,7 @@ for tilt, swipe and the d-pad, and what to write down.
 | Check | Result |
 |---|---|
 | Installs from TestFlight and opens; the icon and the name under it (Snake) are right | |
-| iOS asks to allow the local network on the first run; the game plays the same after either answer. Settings, About lists Developer, and Tracy on a computer connects to the device's address | |
+| iOS asks to allow the local network on the first run; the game plays the same after either answer. Settings, About lists Developer, and Tracy on a computer connects to the device's address, also after a minute on the Home screen | |
 | The launch screen is the yellow of the title, not a white flash or a small window | |
 | A first run on a clean install: the title, Play, a game of Easy | |
 | Tilt steers the right way, on both axes; Settings, Invert axes, turns it; Recalibrate on the pause dialog works | |

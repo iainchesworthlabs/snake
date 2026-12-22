@@ -3,6 +3,7 @@
 
 #include "device/game_center.hpp"
 #include "snake/profile/achievements.hpp"
+#include "snake/profiling/zones.hpp"
 #include "viewmodel/game_view_model.hpp"
 #include "viewmodel/profile_view_model.hpp"
 
@@ -142,6 +143,7 @@ std::string_view GameCenterDirector::achievement_id(profile::Achievement achieve
 
 void GameCenterDirector::on_state_changed()
 {
+    SNAKE_PROFILE_ZONE("game center: state");
     if (m_Game->state() == GameViewModel::State::GameOver && available())
     {
         m_GameCenter->submit_score(leaderboard_id(m_Game->mode()), m_Game->points());
@@ -172,6 +174,7 @@ void GameCenterDirector::report_held()
 
 void GameCenterDirector::report(const profile::Achievements& earned)
 {
+    SNAKE_PROFILE_ZONE("game center: report");
     if (!available() || m_Profile == nullptr)
     {
         return;
