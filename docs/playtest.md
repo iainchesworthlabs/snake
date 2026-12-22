@@ -1,7 +1,7 @@
 # Playtest and tuning
 
-This page is for the person who plays the first release candidate (0.2.0, the desktop game) and for whoever tunes it
-after. The roadmap's step 16 has three things in it that need a person: **a playtest of Easy with a six-year-old**,
+This page is for the person who plays the game and for whoever tunes it after. It was written for the first release
+candidate (0.2.0, the desktop game), and the playtest in it is still to be done. The roadmap's step 16 has three things in it that need a person: **a playtest of Easy with a six-year-old**,
 **listening to the sounds**, and **tuning the defaults** from what is seen. A program cannot do them. What it can do is
 in the first section; the rest is a script and a list of what to write down.
 
@@ -54,8 +54,8 @@ program on all three systems and started the installed program on each (`snake 0
 On Linux the installed tree was also moved to another folder, given the off-screen platform plugin and run with each of
 the eight languages (`snake --smoke-test --language <code>`): every one started, showed a frame and exited with no
 message. What a dry run cannot check, and the release candidate still needs, is an install on a clean machine of each
-system, the Windows signing (`SIGN_WINDOWS` is `false`, so the binaries are unsigned), and the macOS notarisation, which
-the project has not set up.
+system and the macOS notarisation, which the project has not set up. (The Windows binaries were unsigned in this run; the
+releases since are test-signed.)
 
 ## The playtest of Easy with a six-year-old
 
@@ -130,8 +130,8 @@ mirrored right to left, and Yiddish spelling is the least certain.
 
 ## Steering on a phone (step 19)
 
-Nothing in this section has been done: the code is tested against recordings and synthetic touches, never against a real
-device. The numbers below are the library's defaults, picked without a phone in the hand, and the first thing to do on one
+Nothing is written down here yet. The tests use recordings and synthetic touches; how it feels on an iPhone or iPad goes in
+the [TestFlight test plan](app-store.md#testflight-test-plan), and nobody has tried an Android device. The numbers below are the library's defaults, picked without a phone in the hand, and the first thing to do on one
 is to see whether they feel right.
 
 - **Tilt.** Hold the phone as you like and start a game: that is neutral. The dead zone is 12 degrees and a turn is made

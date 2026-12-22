@@ -98,9 +98,9 @@ cmake --preset android-arm64-debuggable
 cmake --build --preset android-arm64-debuggable
 ```
 
-The APK is under `build/android-arm64-debuggable`. `apps/snake/packaging/android/verify_apk.sh <apk> --version 0.2.0 --signed`
-reads the finished package and checks the application id, the platform levels, that it asks for no permission, that
-it is for `arm64-v8a` only and that it has an icon. `android-arm64-release` is the unsigned release configuration: a
+The APK is under `build/android-arm64-debuggable`. `apps/snake/packaging/android/verify_apk.sh <apk> --version 1.0.0 --signed`
+reads the finished package and checks the application id, the platform levels, that it asks for no permission but the
+vibrator, that it is for `arm64-v8a` only and that it has an icon. `android-arm64-release` is the unsigned release configuration: a
 package signed with an upload key needs `QT_ANDROID_SIGN_APK` or `QT_ANDROID_SIGN_AAB` and the `QT_ANDROID_KEYSTORE_*`
 variables, which are the owner's.
 
