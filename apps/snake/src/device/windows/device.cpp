@@ -34,6 +34,11 @@ std::unique_ptr<GameCenter> make_game_center()
     return std::make_unique<NoGameCenter>();
 }
 
+BuildChannel build_channel()
+{
+    return BuildChannel::RELEASE;
+}
+
 void lock_orientation(bool /*locked*/) {}
 
 } // namespace snake::ui::device

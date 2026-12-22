@@ -8,6 +8,10 @@ Window {
     required property int windowHeight
     // Where the profile is kept. Empty keeps it in memory only, as the tests do.
     property string saveFile
+    // Where this copy of the game came from ("debug", "testflight", "app_store" or "release"), and where the switches of the
+    // Developer screen are kept. An empty path keeps them nowhere.
+    property string buildChannel: "release"
+    property string developerFile
     // True on a device with a touch screen.
     property bool touchDevice
     // The frames do not move the game on. The tests set it, to move the game on by hand.
@@ -22,7 +26,7 @@ Window {
     title: qsTr("Snake")
     color: Theme.background
 
-    // The screen shown over the title or the game over screen: "", "nameEntry", "leaderboard", "achievements", "settings", "about" or "notice". A game that starts
+    // The screen shown over the title or the game over screen: "", "nameEntry", "leaderboard", "achievements", "settings", "about", "developer" or "notice". A game that starts
     // clears it.
     property string overlay
 
@@ -130,6 +134,15 @@ Window {
         saveFile: root.saveFile
     }
 
+    // The profiler's switches, for whoever works on the game.
+    DeveloperModel {
+        id: developerModel
+
+        objectName: "developer"
+        channel: root.buildChannel
+        settingsFile: root.developerFile
+    }
+
     // The burst when the snake eats, the points that rise, and the shake of a crash.
     EffectsModel {
         id: effectsModel
@@ -232,6 +245,7 @@ Window {
         objectName: "aboutScreen"
         anchors.fill: parent
         profile: profileModel
+        developer: developerModel
         visible: root.overlay === "about"
         focus: visible
         onClosed: root.overlay = "settings"
@@ -239,6 +253,16 @@ Window {
             root.noticeKind = kind;
             root.overlay = "notice";
         }
+        onDeveloperRequested: root.overlay = "developer"
+    }
+
+    DeveloperScreen {
+        objectName: "developerScreen"
+        anchors.fill: parent
+        visible: root.overlay === "developer"
+        focus: visible
+        developer: developerModel
+        onClosed: root.overlay = "about"
     }
 
     NoticeScreen {

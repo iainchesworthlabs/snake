@@ -5,11 +5,16 @@ decisions behind it. It is kept up to date as steps land. The visual design is i
 
 ## Where the project stands
 
-- `libs/core`: logger, timing loop, a four-state `Game` that counts frames, window settings. No rules.
-- `apps/snake`: a Qt Quick window with a view-model and a timer that calls `Game::tick`. English and Simplified
-  Chinese only.
-- CI and packaging cover Linux, macOS and Windows. There are no Android, iOS or ESP32 legs, and no audio, input,
-  storage or settings code.
+As of 22 December 2026, the version in the source is 1.0.0 and it has not been tagged.
+
+- **The game** is complete for 1.0.0 on `develop`: four modes, leaderboards, twelve achievements, sound, settings, eight
+  languages, and steering by tilt, swipe, d-pad, joystick, keys and gamepad. Phases 1 to 3 below are done but for the
+  playtest of step 16 ([Playtest and tuning](playtest.md)).
+- **Linux, macOS and Windows** have pre-release packages on GitHub; the last is `v0.2.0-rc.1`.
+- **iPhone and iPad** builds are signed and uploaded to TestFlight by the release workflow, and Game Center is in the
+  game. What is left before the App Store is in [App Store release](app-store.md).
+- **Android** builds in CI and has not been tried on a device.
+- **The ESP32-P4 firmware** builds in CI and has not run on a board. Steps 22 and 23 are open.
 
 ## Decisions
 
@@ -267,8 +272,7 @@ full matrix first (`gh workflow run ci.yml --ref <branch>`). Size: S under a day
 
 ## Risks
 
-- Mobile and ESP carry most of the uncertainty, and neither is exercised by CI today. They come after a playable desktop
-  game, so the rules and the feel are settled first.
+- Mobile and ESP carry most of the uncertainty. CI builds both and runs neither, so only a device shows how they play.
 - Tilt tuning needs real devices and a six-year-old, so it is planned as playtest rounds as well as tests.
 - Qt Quick frame pacing on low-end Android devices is unknown. The perf budget shows it early.
 - Gamepad and haptics support in Qt 6.12 is looked up before the settings step (13) and the mobile services step (18).

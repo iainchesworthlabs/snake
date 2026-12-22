@@ -85,6 +85,11 @@ std::unique_ptr<GameCenter> make_game_center()
     return std::make_unique<NoGameCenter>();
 }
 
+BuildChannel build_channel()
+{
+    return BuildChannel::RELEASE;
+}
+
 void lock_orientation(bool locked)
 {
     // ActivityInfo.SCREEN_ORIENTATION_LOCKED holds the orientation the screen is in now; FULL_USER lets it follow the

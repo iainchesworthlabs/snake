@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "viewmodel/effects_model.hpp"
 
+#include "snake/profiling/zones.hpp"
 #include "viewmodel/game_view_model.hpp"
 
 #include <cstddef>
@@ -131,6 +132,7 @@ void EffectsModel::skipDeath()
 
 void EffectsModel::advance(double seconds)
 {
+    SNAKE_PROFILE_ZONE("model: effects");
     m_Effects.advance(seconds);
     update_active();
     emit changed();

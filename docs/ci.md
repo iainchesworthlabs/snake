@@ -27,6 +27,9 @@ The CodeQL build runs with CMake's C++ module scan off, which the shared `codeql
 every file compiled with the flags the scan adds and the run still passes. The log of the `Analyze (cpp)` job says
 how much was read: `CodeQL scanned N out of M C++ files`.
 
+A leg whose preset has Tracy ([Profiling](profiling.md)) names `"vcpkg_features": "profiling"`, which also goes into the key of
+its vcpkg cache, so it never restores a cache that was saved without Tracy.
+
 ## The ESP32-P4 libraries
 
 `esp32-libraries.yml` builds the portable libraries (`libs/sim`, `libs/input`, `libs/audio`, `libs/profile`) with Espressif's
@@ -115,8 +118,8 @@ version of the app, submit one for review or release one. Those stay with the ow
 
 It follows version 2 of the Game Center part of the App Store Connect API; version 1 is deprecated. The tests
 (`tools/tests/test_game_center_sync.py`) run it against a stand-in for App Store Connect, so they need no key and reach
-nobody. **It has not yet been run against Apple.** Make the first run a dry run (`gh workflow run game-center.yml`) and
-read its summary before approving anything. To try it on a computer with a key of your own:
+nobody. A dry run (`gh workflow run game-center.yml`) first reached App Store Connect on 22 December 2026 and listed 41
+changes to make. Read the summary of a dry run before approving anything. To try it on a computer with a key of your own:
 `python3 tools/game-center/sync_app_store_connect.py` says what would change, and `--validate` checks the file without
 a key.
 
@@ -157,15 +160,17 @@ skip themselves without Node). `tools/tests/test_publish_site.py` runs with them
 #### Pictures on the pages
 
 Only real pictures go on the pages: the icon, and screenshots of the game itself. `docs/design/screenshots/` are renders of
-the design mock and stay off (`STALE_PICTURES`). The screenshots are `docs/assets/img/snake-*.png`: the title, game and
-leaderboard screens in the computer layout (1100 by 700 pixels) and the phone layout (390 by 844 pixels). They were taken from
-a Windows build of the game, by rendering `Main.qml` off screen with the software renderer, as `apps/snake/tests/test_screens.cpp`
-does, with the game's own font (the TrueType files of `apps/snake/fonts/`; the prebuilt Qt used cannot
-read woff2) and made-up names on the leaderboard (MAYA, LEO, JUNO, KAI, POPPY, SAM). They were not taken on a phone or on Linux
-or macOS, and the pages say "the phone layout", not "an iPhone". To take them again, do the same at the same sizes, **look at
-each picture**, and update the alt text and the `width` and `height` in the markup (a unit test compares them with the files).
-A frame of CSS around a picture (`.sk-window`, the shell's `.icl-device`) is fine; a frame around a screen nobody has looked at
-is not, and neither is badge or logo artwork that was not supplied. A photo of the ESP32-P4 board and a screenshot from a real
+the design mock and stay off (`STALE_PICTURES`). The screenshots are `docs/assets/img/snake-*.png`: the title, game,
+leaderboard and achievements screens in the computer layout (1100 by 700 pixels) and the phone layout (390 by 844 pixels).
+A change to one of those screens in the game means taking its picture again. They were taken from a Windows build of
+the game, by rendering `Main.qml` off screen with the software renderer, as `apps/snake/tests/test_screens.cpp` does,
+with the game's own font (the TrueType files of `apps/snake/fonts/`; the prebuilt Qt used cannot read woff2) and
+made-up names on the leaderboard (MAYA, LEO, JUNO, KAI, POPPY, SAM). They were not taken on a phone or on Linux or
+macOS, and the pages say "the phone layout", not "an iPhone". To take them again, do the same at the same sizes,
+**look at each picture**, and update the alt text and the `width` and `height` in the markup (a unit test compares
+them with the files). A frame of CSS around a picture (`.sk-window`, the shell's `.icl-device`) is fine; a frame
+around a screen nobody has looked at is not, and neither is badge or logo artwork that was not supplied.
+A photo of the ESP32-P4 board and a screenshot from a real
 iPhone or iPad are the owner's to supply: the places for them are `OWNER DECISION` comments in `docs/index.md` and `docs/press.md`.
 
 A change to a page needs no changelog fragment: the pages are under `docs/` and `tools/`. A change to the game does.

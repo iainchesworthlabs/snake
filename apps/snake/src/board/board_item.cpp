@@ -2,6 +2,7 @@
 #include "board/board_item.hpp"
 
 #include "board/board_scene.hpp"
+#include "snake/profiling/zones.hpp"
 #include "viewmodel/game_view_model.hpp"
 
 #include <QMatrix4x4>
@@ -138,6 +139,7 @@ void BoardItem::setFoodLift(qreal lift)
 
 QSGNode* BoardItem::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData* /*data*/)
 {
+    SNAKE_PROFILE_ZONE("render: board");
     QSGNode* root = old_node != nullptr ? old_node : make_root();
 
     const board_scene::Layout layout = board_scene::layout_for(size().toSize());

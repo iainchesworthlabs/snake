@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 
+#include "device/build_channel.hpp"
 #include "device/game_center.hpp"
 #include "device/gamepad.hpp"
 #include "device/haptics.hpp"
@@ -32,6 +33,9 @@ void set_accelerometer_factory(AccelerometerFactory factory);
 
 /// Game Center, or a GameCenter that is never available. Never null.
 [[nodiscard]] std::unique_ptr<GameCenter> make_game_center();
+
+/// Where this copy of the program came from. A Debug build is not told apart here: the program knows that itself.
+[[nodiscard]] BuildChannel build_channel();
 
 /// Holds the display in the orientation it is in now (true), so that tilting the phone to steer cannot turn the screen,
 /// or lets it follow the device again (false). A computer's window does not turn, so it does nothing there. Call it

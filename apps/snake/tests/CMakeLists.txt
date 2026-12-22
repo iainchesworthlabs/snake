@@ -15,6 +15,7 @@ add_executable(snake_viewmodel_tests
     test_game_view_model.cpp
     test_profile_view_model.cpp
     test_qt_keys.cpp
+    test_developer_model.cpp
     test_effects_model.cpp
     test_game_center.cpp
     test_gamepad_controller.cpp
@@ -46,6 +47,8 @@ add_executable(snake_viewmodel_tests
     ../src/device/haptics.hpp
     ../src/viewmodel/achievement_list_model.cpp
     ../src/viewmodel/achievement_list_model.hpp
+    ../src/viewmodel/developer_model.cpp
+    ../src/viewmodel/developer_model.hpp
     ../src/viewmodel/effects_model.cpp
     ../src/viewmodel/effects_model.hpp
     ../src/viewmodel/game_view_model.cpp
@@ -87,7 +90,7 @@ target_include_directories(snake_viewmodel_tests PRIVATE ../src)
 target_compile_definitions(snake_viewmodel_tests PRIVATE
     SNAKE_GAME_CENTER_COMPONENTS="${PROJECT_SOURCE_DIR}/apps/snake/packaging/ios/game-center/components.json")
 target_link_libraries(snake_viewmodel_tests
-    PRIVATE snake::audio snake::input snake::profile snake::sim SDL3::SDL3 Qt6::Gui Qt6::Qml Qt6::Test Catch2::Catch2 icl::warnings icl::coverage)
+    PRIVATE snake::audio snake::input snake::profile snake::profiling snake::sim SDL3::SDL3 Qt6::Gui Qt6::Qml Qt6::Test Catch2::Catch2 icl::warnings icl::coverage)
 icl_relax_generated_warnings(snake_viewmodel_tests)
 catch_discover_tests(snake_viewmodel_tests
     PROPERTIES
@@ -114,7 +117,7 @@ set_target_properties(snake_board_tests PROPERTIES AUTOMOC ON)
 snake_add_sanitizer_defaults(snake_board_tests)
 target_include_directories(snake_board_tests PRIVATE ../src)
 target_link_libraries(snake_board_tests
-    PRIVATE snake::input snake::sim Qt6::Quick Catch2::Catch2 icl::warnings icl::coverage)
+    PRIVATE snake::input snake::profiling snake::sim Qt6::Quick Catch2::Catch2 icl::warnings icl::coverage)
 icl_relax_generated_warnings(snake_board_tests)
 catch_discover_tests(snake_board_tests
     PROPERTIES

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+#include "device/build_channel.hpp"
 #include "device/device.hpp"
 #include "device/game_center.hpp"
 #include "device/haptics.hpp"
@@ -6,15 +7,19 @@
 #include "platform/audio_output.hpp"
 #include "platform/sound_sink.hpp"
 #include "platform/touch_screen.hpp"
+#include "profiling/frame_profiler.hpp"
 #include "scene/store_scene.hpp"
+#include "snake/profiling/zones.hpp"
 #include "snake/version.hpp"
 #include "snake/window_settings.hpp"
 #include "theme/theme.hpp"
+#include "viewmodel/developer_model.hpp"
 
 #include <QCommandLineOption>
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QDebug>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QQmlApplicationEngine>
@@ -60,6 +65,9 @@ void name_the_program()
         QString::fromUtf8(snake::VERSION_STRING.data(), snake::VERSION_STRING.size()));
 }
 
+/// Whether this is a Debug build, from CMake as a value (apps/snake/CMakeLists.txt).
+constexpr bool DEBUG_BUILD = SNAKE_DEBUG_BUILD != 0;
+
 } // namespace
 
 int main(int argc, char* argv[])
@@ -83,6 +91,23 @@ int main(int argc, char* argv[])
     const QCommandLineOption& save_file = options.save_file;
     const QCommandLineOption& language = options.language;
 
+    // The leaderboards, recent names, unlocks and settings live in one file in the user's data folder, and the switches
+    // of the Developer screen in another beside it.
+    const QString save_path =
+        parser.isSet(save_file)
+            ? parser.value(save_file)
+            : QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/save.snk");
+    const QString developer_path = QFileInfo(save_path).absolutePath() + QStringLiteral("/developer.ini");
+
+    // The profiler, before anything worth measuring. Not in the smoke test, which opens no port.
+    const auto channel = DEBUG_BUILD ? snake::ui::device::BuildChannel::DEBUG : snake::ui::device::build_channel();
+    if (!parser.isSet(smoke_test) && snake::ui::start_profiler_at_launch(snake::ui::program_profiler(), channel,
+                                                                         snake::ui::DeveloperSettings(developer_path)))
+    {
+        // The GPU's time of each frame: the scene graph reads this when it makes its first window.
+        qputenv("QSG_RHI_PROFILE", "1");
+    }
+
     // The language: the one asked for, or the first of the system's preferred languages that the game has a catalogue
     // for. It is chosen here, by the language alone (any English is English), and not left to the translator's search
     // of the system's list, which differs from one system to the next. It also sets how numbers are written.
@@ -103,7 +128,10 @@ int main(int argc, char* argv[])
     QLocale::setDefault(locale);
 
     // A font that fails to load leaves the fallback families of the font in use, so the game still runs.
-    snake::ui::load_fonts();
+    {
+        SNAKE_PROFILE_ZONE("app: load fonts");
+        snake::ui::load_fonts();
+    }
     QGuiApplication::setFont(snake::ui::application_font(locale));
 
     // The catalogues are compiled into the executable. A language without one shows the English source.
@@ -143,22 +171,26 @@ int main(int argc, char* argv[])
     QObject::connect(
         &engine, &QQmlApplicationEngine::objectCreationFailed, &app, [] { QCoreApplication::exit(1); },
         Qt::QueuedConnection);
-    // The leaderboards, recent names, unlocks and settings live in one file in the user's data folder.
-    const QString save_path =
-        parser.isSet(save_file)
-            ? parser.value(save_file)
-            : QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/save.snk");
     engine.setInitialProperties({{QStringLiteral("windowWidth"), snake::MAIN_WINDOW.width},
                                  {QStringLiteral("windowHeight"), snake::MAIN_WINDOW.height},
                                  {QStringLiteral("saveFile"), save_path},
+                                 {QStringLiteral("developerFile"), developer_path},
+                                 {QStringLiteral("buildChannel"), snake::ui::channel_key(channel)},
                                  {QStringLiteral("touchDevice"), snake::ui::has_touch_screen()}});
-    engine.loadFromModule("SnakeApp", "Main");
+    {
+        SNAKE_PROFILE_ZONE("app: load qml");
+        engine.loadFromModule("SnakeApp", "Main");
+    }
+    const auto roots = engine.rootObjects();
+    auto* window = roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(roots.first());
+    if (window != nullptr)
+    {
+        snake::ui::profile_frames(*window);
+    }
     snake::ui::show_store_scene(engine);
 
     if (parser.isSet(smoke_test))
     {
-        const auto roots = engine.rootObjects();
-        auto* window = roots.isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(roots.first());
         if (window == nullptr)
         {
             return 1;

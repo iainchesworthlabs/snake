@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-find_package(Qt6 6.8 REQUIRED COMPONENTS Quick LinguistTools)
+# GuiPrivate: QRhi, for the GPU time of a frame (src/profiling/frame_profiler.cpp).
+find_package(Qt6 6.8 REQUIRED COMPONENTS GuiPrivate Quick LinguistTools)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # The bundled fonts. The files are compiled into the executable as resources. They are TrueType, not WOFF2, which only
@@ -74,6 +75,7 @@ set(SNAKE_QML_FILES
     qml/ArrowButton.qml
     qml/ConfirmDialog.qml
     qml/DashedFrame.qml
+    qml/DeveloperScreen.qml
     qml/DPad.qml
     qml/JoystickPad.qml
     qml/KeyHints.qml
@@ -125,6 +127,7 @@ add_library(snake::miniaudio ALIAS snake_miniaudio)
 set(SNAKE_UI_SOURCES
     src/device/accelerometer.cpp
     src/device/accelerometer.hpp
+    src/device/build_channel.hpp
     src/device/device.hpp
     src/device/game_center.cpp
     src/device/game_center.hpp
@@ -159,6 +162,8 @@ set(SNAKE_UI_SOURCES
     src/theme/tokens.hpp
     src/viewmodel/achievement_list_model.cpp
     src/viewmodel/achievement_list_model.hpp
+    src/viewmodel/developer_model.cpp
+    src/viewmodel/developer_model.hpp
     src/viewmodel/effects_model.cpp
     src/viewmodel/effects_model.hpp
     src/viewmodel/game_view_model.cpp
@@ -239,7 +244,7 @@ function(snake_add_ui_module target)
         target_link_libraries(${target} PRIVATE "$<LINK_LIBRARY:FRAMEWORK,GameKit>")
     endif()
     target_link_libraries(${target}
-        PRIVATE snake::audio snake::core snake::input snake::miniaudio snake::profile snake::sim Qt6::Quick icl::warnings icl::hardening icl::coverage)
+        PRIVATE snake::audio snake::core snake::input snake::miniaudio snake::profile snake::profiling snake::sim Qt6::Quick icl::warnings icl::hardening icl::coverage)
     # qmlcachegen, rcc and moc write C++ files that the strict warning set rejects with some compilers.
     icl_relax_generated_warnings(${target})
 endfunction()
@@ -260,7 +265,14 @@ if(SNAKE_STORE_SCENES)
 else()
     set(snake_store_scene_source src/scene/store_scene_none.cpp)
 endif()
-qt_add_executable(snake_app src/main.cpp src/scene/store_scene.hpp ${snake_store_scene_source})
+qt_add_executable(snake_app
+    src/main.cpp
+    src/profiling/frame_profiler.cpp
+    src/profiling/frame_profiler.hpp
+    src/scene/store_scene.hpp
+    ${snake_store_scene_source})
+# 0 or 1, read as a value (main.cpp), never by #if.
+target_compile_definitions(snake_app PRIVATE SNAKE_DEBUG_BUILD=$<CONFIG:Debug>)
 # The executable is named snake while the target is snake_app, so the QML module and the target stay distinct. (Not on
 # Android, where the name of the library is the target's: androiddeployqt and the manifest go by it.)
 if(NOT ANDROID)
@@ -277,7 +289,14 @@ qt_add_translations(snake_app
              translations/snake_he.ts translations/snake_yi.ts
     LUPDATE_OPTIONS -locations none -no-obsolete)
 
-target_link_libraries(snake_app PRIVATE snake::core)
+target_link_libraries(snake_app PRIVATE snake::core Qt6::GuiPrivate)
+
+# The notices take the packages from the manifest's dependencies, and Tracy is in a feature of it (`profiling`), so a build
+# that has Tracy names the packages it ships itself. Keep the list the same as vcpkg.json, less catch2.
+set(SNAKE_NOTICE_PACKAGES "")
+if(ICL_ENABLE_TRACY)
+    set(SNAKE_NOTICE_PACKAGES miniaudio sdl3 tracy)
+endif()
 
 if(ANDROID OR IOS)
     # A phone or a tablet: no installer. The package is androiddeployqt's or Xcode's, from the target's properties
@@ -287,6 +306,7 @@ if(ANDROID OR IOS)
         OUTPUT "${SNAKE_NOTICES_FILE}"
         NAME "${SNAKE_DISPLAY_NAME}"
         QT_VERSION "${Qt6_VERSION}"
+        PACKAGES ${SNAKE_NOTICE_PACKAGES}
         EXCLUDE catch2 sdl3)
     snake_configure_mobile_app(snake_app)
 else()
@@ -297,6 +317,7 @@ else()
     icl_install_qt_app(snake_app
         BUNDLE_IDENTIFIER com.iainchesworthlabs.snake
         DISPLAY_NAME Snake
+        NOTICE_PACKAGES ${SNAKE_NOTICE_PACKAGES}
         NOTICE_EXCLUDE catch2)
     # The font's licence asks for its copyright notice and text to travel with the font.
     if(APPLE)
