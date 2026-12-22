@@ -8,7 +8,6 @@
 #include "platform/sound_sink.hpp"
 #include "platform/touch_screen.hpp"
 #include "profiling/frame_profiler.hpp"
-#include "snake/profiling/control.hpp"
 #include "snake/profiling/zones.hpp"
 #include "snake/version.hpp"
 #include "snake/window_settings.hpp"
@@ -68,28 +67,6 @@ void name_the_program()
 /// Whether this is a Debug build, from CMake as a value (apps/snake/CMakeLists.txt).
 constexpr bool DEBUG_BUILD = SNAKE_DEBUG_BUILD != 0;
 
-/// Starts Tracy's profiler where it is wanted (docs/profiling.md): by itself in a Debug or a TestFlight build, or where
-/// the Developer screen's switch was turned on. "Wait for Tracy" starts it for this launch whatever the switch says,
-/// and waits for Tracy to connect, because nothing before the connection is recorded.
-void start_profiler(snake::ui::device::BuildChannel channel, const snake::ui::DeveloperSettings& settings)
-{
-    const bool wait = settings.take_launch_wait();
-    if (!wait && !settings.profiling().value_or(snake::ui::profiling_by_default(channel)))
-    {
-        return;
-    }
-    snake::profiling::start();
-    if (snake::profiling::started())
-    {
-        // The GPU's time of each frame: the scene graph reads this when it makes its first window.
-        qputenv("QSG_RHI_PROFILE", "1");
-    }
-    if (wait)
-    {
-        snake::profiling::wait_for_connection(snake::ui::LAUNCH_WAIT);
-    }
-}
-
 } // namespace
 
 int main(int argc, char* argv[])
@@ -123,9 +100,11 @@ int main(int argc, char* argv[])
 
     // The profiler, before anything worth measuring. Not in the smoke test, which opens no port.
     const auto channel = DEBUG_BUILD ? snake::ui::device::BuildChannel::DEBUG : snake::ui::device::build_channel();
-    if (!parser.isSet(smoke_test))
+    if (!parser.isSet(smoke_test) && snake::ui::start_profiler_at_launch(snake::ui::program_profiler(), channel,
+                                                                         snake::ui::DeveloperSettings(developer_path)))
     {
-        start_profiler(channel, snake::ui::DeveloperSettings(developer_path));
+        // The GPU's time of each frame: the scene graph reads this when it makes its first window.
+        qputenv("QSG_RHI_PROFILE", "1");
     }
 
     // The language: the one asked for, or the first of the system's preferred languages that the game has a catalogue

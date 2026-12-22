@@ -114,11 +114,28 @@ bool DeveloperSettings::take_launch_wait() const
     return on;
 }
 
-DeveloperModel::DeveloperModel(QObject* parent)
-    : DeveloperModel(Profiler{&profiling::available, &profiling::start, &profiling::started, &profiling::connected},
-                     parent)
+Profiler program_profiler()
 {
+    return {&profiling::available, &profiling::start, &profiling::started, &profiling::connected,
+            &profiling::wait_for_connection};
 }
+
+bool start_profiler_at_launch(const Profiler& profiler, BuildChannel channel, const DeveloperSettings& settings)
+{
+    const bool wait = settings.take_launch_wait();
+    if (!wait && !settings.profiling().value_or(profiling_by_default(channel)))
+    {
+        return false;
+    }
+    profiler.start();
+    if (wait)
+    {
+        profiler.wait_for_connection(LAUNCH_WAIT);
+    }
+    return profiler.started();
+}
+
+DeveloperModel::DeveloperModel(QObject* parent) : DeveloperModel(program_profiler(), parent) {}
 
 DeveloperModel::DeveloperModel(Profiler profiler, QObject* parent) : QObject(parent), m_Profiler(std::move(profiler)) {}
 

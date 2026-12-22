@@ -47,6 +47,25 @@ private:
     QString m_Path;
 };
 
+/// The profiler as the Developer screen and the launch see it. Tests give one that opens no port.
+struct Profiler
+{
+    std::function<bool()> available;
+    std::function<void()> start;
+    std::function<bool()> started;
+    std::function<bool()> connected;
+    std::function<bool(std::chrono::milliseconds)> wait_for_connection;
+};
+
+/// The program's own profiler (snake::profiling).
+[[nodiscard]] Profiler program_profiler();
+
+/// Starts the profiler where it is wanted, and says whether it runs: by itself in a Debug or a TestFlight build, or
+/// where the switch was turned on. "Wait for Tracy" starts it for this launch whatever the switch says, and waits for
+/// Tracy to connect, because nothing before the connection is recorded.
+bool start_profiler_at_launch(const Profiler& profiler, device::BuildChannel channel,
+                              const DeveloperSettings& settings);
+
 /// What the Developer screen shows: the switch that starts Tracy's profiler, what the profiler is doing, and the switch
 /// that has the next launch wait for Tracy to connect.
 class DeveloperModel : public QObject
@@ -73,15 +92,6 @@ class DeveloperModel : public QObject
     Q_PROPERTY(int launchWaitSeconds READ launchWaitSeconds CONSTANT FINAL)
 
 public:
-    /// The profiler as the model sees it.
-    struct Profiler
-    {
-        std::function<bool()> available;
-        std::function<void()> start;
-        std::function<bool()> started;
-        std::function<bool()> connected;
-    };
-
     /// The program's profiler (snake::profiling).
     explicit DeveloperModel(QObject* parent = nullptr);
     /// Uses `profiler` instead. Tests give one that opens no port.

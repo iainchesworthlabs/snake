@@ -11,6 +11,7 @@
 #include <QSignalSpy>
 #include <QString>
 #include <QTemporaryDir>
+#include <chrono>
 #include <optional>
 #include <tuple>
 
@@ -28,8 +29,9 @@ struct FakeProfiler
     bool started = false;
     bool connected = false;
     int starts = 0;
+    std::chrono::milliseconds waited{0};
 
-    DeveloperModel::Profiler hooks()
+    snake::ui::Profiler hooks()
     {
         return {[this] { return available; },
                 [this]
@@ -37,7 +39,12 @@ struct FakeProfiler
                     started = true;
                     ++starts;
                 },
-                [this] { return started; }, [this] { return connected; }};
+                [this] { return started; }, [this] { return connected; },
+                [this](std::chrono::milliseconds timeout)
+                {
+                    waited = timeout;
+                    return connected;
+                }};
     }
 };
 
@@ -169,6 +176,38 @@ TEST_CASE("A build without Tracy has nothing to switch", "[developer]")
     CHECK(profiler.starts == 0);
     CHECK_FALSE(DeveloperSettings(file).profiling().has_value());
     CHECK_FALSE(DeveloperSettings(file).launch_wait());
+}
+
+TEST_CASE("A launch starts the profiler by the build's default, by the choice, or to wait for Tracy", "[developer]")
+{
+    const QTemporaryDir folder;
+    const DeveloperSettings settings(folder.filePath("developer.ini"));
+    const auto launch = [&settings](FakeProfiler& profiler, BuildChannel channel)
+    { return snake::ui::start_profiler_at_launch(profiler.hooks(), channel, settings); };
+
+    FakeProfiler testflight;
+    CHECK(launch(testflight, BuildChannel::TESTFLIGHT));
+    CHECK(testflight.starts == 1);
+    CHECK(testflight.waited.count() == 0);
+    FakeProfiler store;
+    CHECK_FALSE(launch(store, BuildChannel::APP_STORE));
+    CHECK(store.starts == 0);
+
+    settings.set_profiling(true);
+    CHECK(launch(store, BuildChannel::APP_STORE));
+    settings.set_profiling(false);
+    FakeProfiler refused;
+    CHECK_FALSE(launch(refused, BuildChannel::TESTFLIGHT));
+    CHECK(refused.starts == 0);
+
+    // The wait wins over the switch, for one launch.
+    settings.set_launch_wait(true);
+    FakeProfiler waiting;
+    CHECK(launch(waiting, BuildChannel::TESTFLIGHT));
+    CHECK(waiting.waited == snake::ui::LAUNCH_WAIT);
+    FakeProfiler after;
+    CHECK_FALSE(launch(after, BuildChannel::TESTFLIGHT));
+    CHECK(after.starts == 0);
 }
 
 TEST_CASE("Without a file the switches are kept nowhere", "[developer]")

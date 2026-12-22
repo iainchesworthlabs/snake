@@ -51,3 +51,13 @@ TEST_CASE("zones, frames, plots and messages are harmless while the profiler is 
     CHECK(other_total == 499500);
     CHECK_FALSE(snake::profiling::started());
 }
+
+TEST_CASE("a build without Tracy has nothing to start", "[profiling]")
+{
+    if (snake::profiling::available())
+    {
+        SKIP("this build has Tracy, and starting it would open a port");
+    }
+    snake::profiling::start();
+    CHECK_FALSE(snake::profiling::started());
+}
