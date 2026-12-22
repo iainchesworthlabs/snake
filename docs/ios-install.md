@@ -7,10 +7,9 @@ public repository. (An older route, an ad-hoc IPA for registered devices, is at 
 [CI](ci.md#phones-and-tablets), and how the signing pieces come from Apple is in `docs/ios-signing.md` of
 `icl-common-infra`.
 
-!!! warning "This has not been tried on a device"
-    The signing, the export, Apple's validation and the upload have not run for Snake until the first TestFlight build is
-    made, and nobody has run the game on an iPhone or iPad yet. The build's checks (`verify_app.sh --signed --store`) look
-    inside the IPA; they do not install it.
+Builds are in TestFlight and the owner has the game running from there. The build's own checks
+(`verify_app.sh --signed --store`) look inside the IPA and do not install it, so what a build does on a device is written
+down by hand, in the [TestFlight test plan](app-store.md#testflight-test-plan).
 
 ## For a tester
 

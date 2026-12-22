@@ -16,7 +16,8 @@ libs/input/           portable library: tilt processor, sample sources, swipe re
   include/snake/input/
   src/
   tests/
-libs/profile/         portable library: player names, leaderboards, recent names; public headers, sources, tests
+libs/profile/         portable library: player names, leaderboards, recent names, settings, unlocks, achievements and the
+                      save format; public headers, sources, tests
   include/snake/profile/
   src/
   tests/
@@ -33,11 +34,19 @@ apps/snake-esp/       ESP-IDF project, not built with the rest: the ESP32-P4 fro
                       panel and touch) over the portable libraries as one component; see its README.md
 apps/snake/           Qt Quick application
   src/                main.cpp
+  src/about/          the version, licence texts and source location of the About screen
+  src/board/          the board item, the shapes it draws and the short-lived effects
+  src/device/         accelerometer, haptics, gamepad, screen lock and Game Center, with a directory for each system
   src/input/          Qt key codes to the keys of libs/input
+  src/language/       which catalogue to load
+  src/platform/       audio output, save file, reduced motion, touch screen
+  src/theme/          the design tokens and the fonts
   src/viewmodel/      thin QObject classes that QML binds to (camelCase names, see below)
-  qml/                Main.qml
+  qml/                Main.qml, a file for each screen, and the controls they share
+  fonts/              the bundled fonts
   translations/       snake_<language>.ts
-  tests/              view-model and translation tests
+  packaging/          iOS and Android packaging, and the Game Center components
+  tests/              view-model, board, screen, theme, audio and translation tests
 cmake/icl/            vendored CMake modules from icl-common-infra (do not edit)
 tools/                project scripts, baselines and coverage floors
 ```
@@ -133,7 +142,6 @@ buttons that call the same turn function as every other input and needs no code 
 `JoystickSteering` applies it to a game: it judges a diagonal against the heading the snake will have when the turn is made,
 holds a diagonal back while a turn is waiting, and asks again after each tick, so that a thumb held on a diagonal steers a
 staircase. The phones and the ESP32-P4 panel both use it, with the platform only reporting where the thumb is.
-The [roadmap](roadmap.md) lists the libraries that follow.
 
 ## The application
 
@@ -142,7 +150,7 @@ The [roadmap](roadmap.md) lists the libraries that follow.
 view-model runs the ticks that are due, at the speed the game has reached, so the game plays the same whatever the
 frame rate. Key presses go to `handleKey()`, which maps the Qt key code to the library's key and either steers or
 performs an action: Enter starts a game, resumes a paused one and starts a new one after game over, Space pauses and
-resumes, and Escape pauses until there is a menu. A held key's repeats are used up without effect, and a window that
+resumes, and Escape pauses, which shows the pause dialog. A held key's repeats are used up without effect, and a window that
 loses the focus pauses the game. Each new game takes its seed from the system's random number generator, or from a
 function the tests give. The state, score and mode are properties, and `boardChanged` tells the board item to redraw.
 
@@ -191,8 +199,7 @@ is written to the save file and announced once through `settingsChanged`. On a f
 starts on when the system asks for less motion (`system_prefers_reduced_motion()` in `src/platform/`, which reads Qt's
 accessibility hints); a choice made later is kept. `resetLeaderboard(mode)` empties one board and leaves the unlocks
 (an unlock is for good) and the recent names. `calibrateTilt()` only emits `calibrationRequested`: the tilt source of
-the mobile steps answers it. The settings that steer (`controls`, `invertAxes`) and the sound ones are stored and shown
-before anything reads them; the input and audio steps come later.
+the device answers it.
 
 `AudioOutput` (`src/platform/`) takes the samples of `libs/audio` to the speakers through miniaudio, a single-file C
 library from vcpkg that opens the default device of each system (WASAPI, Core Audio, PulseAudio, ALSA and, on the
@@ -239,10 +246,9 @@ the mode in `boardMode`; saving a score sets the mode and marks its line, and lo
 and a row of pips, which the left and right arrow keys also turn), the reduced-motion switch, the inverted-axes switch on a device
 with a touch screen (`has_touch_screen()`, passed to `Main.qml` as `touchDevice`), and one reset button for each
 leaderboard. A reset asks first through `ConfirmDialog`, whose keyboard starts on the answer that keeps the scores. The
-pause dialog has the same sound and music switches and, on a touch device, the choice of controls (Tilt, Swipe, D-pad)
-and Recalibrate tilt, which is shown only while Tilt is chosen. With reduced motion the food in `GameScreen` stays where
-it is; shake and flashing, which the setting also covers, do not exist until the juice step. The design has no Settings
-page yet: this one follows its components and is a proposal.
+pause dialog has the same sound and music switches and, on a touch device, the choice of controls (Tilt, Swipe, D-pad,
+Joystick) and Recalibrate tilt, which is shown only while Tilt is chosen. With reduced motion the food in `GameScreen` stays where
+it is, and the shake and the flashing are off. The design has no Settings page: this one follows its components.
 
 Settings leads to About, which shows the version, the licence of the program (GPL-3.0-or-later), where the source is and
 the exact tag or commit this build came from, as standard section 7.5 asks. A button each opens `NoticeScreen` on the text
@@ -425,16 +431,15 @@ item into an off-screen window and read the pixels back.
 The look of the application comes from the Toybox Pixel design tokens in `docs/design/tokens.json`. `tokens.hpp` holds
 the colours and the font family as constants, and a test compares each with the JSON file, so a change to the file
 fails the build until the constants follow. The `Theme` singleton gives QML the colours (`Theme.ink`,
-`Theme.surface`) and the family name. The Pixelify Sans files from `docs/design/fonts` are compiled into the
-executable and loaded at start-up, and the application font is that family with Courier New and the system monospace
-face behind it. The files hold the Latin range only; the fonts for the other scripts come with the translations. The
-font's licence file is installed with the program.
+`Theme.surface`) and the family name. The fonts in `apps/snake/fonts` are compiled into the executable and loaded at
+start-up: Pixelify Sans, which holds the Latin range only, and Noto Sans cuts for the other scripts
+([Translations](i18n.md#fonts)). The fonts' licence files are installed with the program.
 
 ## Platform code
 
-There is no platform-specific code yet. When there is, the differences live in `src/platform/<os>/` with
-the same file names in each directory.
-`icl_platform_sources(target)` adds the directory that matches the target system. Source files
+What differs between systems lives in `apps/snake/src/device/<os>/` (`android`, `ios`, `linux`, `macos`, `windows`), with
+the same main file name in each directory. `icl_platform_sources(target DIR <dir>)` adds the one that matches the target
+system. Source files
 contain no `#if` on the platform or compiler; the preprocessor check fails the pull request if
 one appears. Other directives are counted per file against `tools/preprocessor-baseline.json`,
 which can go down but not up.
@@ -447,8 +452,8 @@ Namespaces, functions and variables use `snake_case`. Types use `PascalCase`. Me
 
 ## View-models
 
-QML sees the game through `snake::ui::GameViewModel`, which holds a `snake::Game` and a timer and has no
-rules of its own. Names that QML sees (properties, signals, invokable functions) are camelCase; the
+QML sees the game through `snake::ui::GameViewModel`, which holds a `sim::Session` and has no rules of its own (see
+"The application"). Names that QML sees (properties, signals, invokable functions) are camelCase; the
 override is in `apps/snake/src/viewmodel/.clang-tidy`. A bulk change emits one signal, not one per item.
 
 ## Vendored modules

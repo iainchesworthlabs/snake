@@ -21,7 +21,7 @@ description: "Steer the snake, eat the blueberries and get on the leaderboard. F
 <p class="icl-hero__meta">No account &middot; Works offline &middot; Scores kept on your device &middot; English and seven other languages</p>
 </div>
 <div class="sk-shots">
-<figure class="sk-window"><img src="assets/img/snake-desktop-title.png" width="1100" height="700" alt="The title screen on a computer: the word Snake above a small board with a snake and a blueberry, a Play button and a Leaderboard button, and a card for each mode: Easy, which is chosen, then Classic, Portals and Hot potato."></figure>
+<figure class="sk-window"><img src="assets/img/snake-desktop-title.png" width="1100" height="700" alt="The title screen on a computer: the word Snake above a small board with a snake and a blueberry, a Play button, a Leaderboard button and small buttons for the achievements and the settings, and a card for each mode: Easy, which is chosen, then Classic, Portals and Hot potato."></figure>
 <figure class="icl-device"><img src="assets/img/snake-phone-game.png" width="390" height="844" alt="A game in the phone layout: the score 000700 and the best score 004210 above the board, a snake in coral and cream, a blueberry and a gold bonus item on the board, a tilt control and a pause button below."></figure>
 </div>
 </div></div></section>
@@ -56,9 +56,10 @@ description: "Steer the snake, eat the blueberries and get on the leaderboard. F
 </div>
 <h3 class="sk-gallery__title">On a phone</h3>
 <div class="sk-gallery sk-gallery--phone">
-<figure><div class="icl-device"><img src="assets/img/snake-phone-title.png" width="390" height="844" loading="lazy" alt="The title screen in the phone layout: the word Snake, a small board with a snake and a blueberry, a card for each of the four modes with Easy chosen, and the Play and Leaderboard buttons at the bottom."></div><figcaption>Choose a mode.</figcaption></figure>
+<figure><div class="icl-device"><img src="assets/img/snake-phone-title.png" width="390" height="844" loading="lazy" alt="The title screen in the phone layout: the word Snake, a small board with a snake and a blueberry, a card for each of the four modes with Easy chosen, and at the bottom the Play and Leaderboard buttons with small buttons for the achievements and the settings."></div><figcaption>Choose a mode.</figcaption></figure>
 <figure><div class="icl-device"><img src="assets/img/snake-phone-game.png" width="390" height="844" loading="lazy" alt="A game in the phone layout: the score 000700 and the best score 004210 above the board, a snake in coral and cream, a blueberry and a gold bonus item on the board, a tilt control and a pause button below."></div><figcaption>Steer by tilting, swiping, a d-pad or a joystick.</figcaption></figure>
 <figure><div class="icl-device"><img src="assets/img/snake-phone-leaderboard.png" width="390" height="844" loading="lazy" alt="The Classic leaderboard in the phone layout: six names with their scores, MAYA first with 004210, then LEO, JUNO, KAI, POPPY and SAM. Four buttons choose the mode, and a Play button is at the bottom."></div><figcaption>Your best scores, kept on the device.</figcaption></figure>
+<figure><div class="icl-device"><img src="assets/img/snake-phone-achievements.png" width="390" height="844" loading="lazy" alt="The Achievements screen in the phone layout: a list of twelve, four of them ticked and the others with a padlock, the two blueberry counts showing 66 of 100 and 66 of 1,000, and a panel below that says what the chosen one takes."></div><figcaption>Twelve achievements to earn.</figcaption></figure>
 </div>
 </div></section>
 
@@ -75,7 +76,7 @@ description: "Steer the snake, eat the blueberries and get on the leaderboard. F
 <!-- OWNER DECISION: a photo, or a screenshot taken on a real iPhone or iPad, goes in this card when there is one. None is shown until then: the pictures on this page are of the game running on a computer, in its phone layout. -->
 <p class="sk-state">Not out yet</p>
 <h3>iPhone and iPad</h3>
-<p>It needs iOS 18 or later.</p>
+<p>It will be free, under the name ICL Snake. It needs iOS 18 or later.</p>
 <!-- OWNER DECISION: the App Store badge and link go here when the app is live (Apple's artwork, unmodified, and the App Store ID). Until then this is plain text. -->
 <span class="sk-get">Coming to the App Store</span>
 </li>
@@ -83,7 +84,7 @@ description: "Steer the snake, eat the blueberries and get on the leaderboard. F
 <!-- OWNER DECISION: a photo of the ESP32-P4X Function EV Board running the game goes in this card when the owner supplies one. No picture is shown until then. -->
 <p class="sk-state">Hobby build</p>
 <h3>ESP32-P4 board</h3>
-<p>The firmware runs on the ESP32-P4X Function EV Board. The board has no accelerometer, so there is no tilt, and its words are in English only. There is nothing to download for it.</p>
+<p>The firmware is built for the ESP32-P4X Function EV Board and has not been tried on one yet. The board has no accelerometer, so there is no tilt, and its words are in English only. There is nothing to download for it.</p>
 <a class="icl-button icl-button--ghost" href="features/#also">About the board version</a>
 </li>
 </ul>

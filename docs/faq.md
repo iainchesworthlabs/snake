@@ -12,14 +12,13 @@ Short answers.
 ## Getting it
 
 **Where can I get Snake?**
-: For Linux, macOS and Windows, from [GitHub Releases](https://github.com/iainchesworthlabs/snake/releases). An iPhone and iPad version is on its way to the App Store. See [the home page](index.md#download).
+: For Linux, macOS and Windows, from [GitHub Releases](https://github.com/iainchesworthlabs/snake/releases). An iPhone and iPad version is on its way to the App Store, where it is called ICL Snake. See [the home page](index.md#download).
 
 **Is there an Android version?**
 : The package builds, but it has not been tried on a device, so there is no download.
 
 **Does it cost anything?**
-: The downloads on GitHub are free. The App Store price is not set yet.
-<!-- OWNER DECISION: the App Store price goes here when it is set. -->
+: No. The downloads on GitHub are free, and the iPhone and iPad version will be free too.
 
 **Does it have ads or in-app purchases?**
 : No. The game has no ads, no purchases and no accounts.
