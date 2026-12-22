@@ -26,6 +26,7 @@ constexpr int HEAD_RADIUS = 10;
 constexpr int BEVEL = 5;
 constexpr int FOOD_INSET = 4;
 constexpr int FOOD_SIZE = 24;
+constexpr int FOOD_RIM = 2;
 
 /// A rectangle of pixels: `left` and `top` are in it, `right` and `bottom` are the first pixels past it.
 struct Rect
@@ -216,6 +217,13 @@ void add_food(const Painter& painter, int cell, sim::Cell at, int lift, std::uin
         return rect;
     };
     const int pixel = std::max(1, cell / 16);
+    if (leaf)
+    {
+        // The blueberry's blue is too close to the teal of the board to stand out without a cream edge.
+        painter.disc(
+            box(FOOD_INSET - FOOD_RIM, FOOD_INSET - FOOD_RIM, FOOD_SIZE + (2 * FOOD_RIM), FOOD_SIZE + (2 * FOOD_RIM)),
+            pixel, 0, palette::SURFACE, palette::SURFACE);
+    }
     painter.disc(box(FOOD_INSET, FOOD_INSET, FOOD_SIZE, FOOD_SIZE), pixel, scaled(3, cell), rgb,
                  blend(rgb, palette::INK, 35));
     painter.fill(box(FOOD_INSET + 5, FOOD_INSET + 5, 6, 6), palette::FOOD_HIGHLIGHT);

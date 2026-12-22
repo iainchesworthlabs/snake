@@ -49,8 +49,8 @@
 #include <Qt>
 #include <algorithm>
 #include <array>
-#include <cstdlib>
 #include <cstdint>
+#include <cstdlib>
 #include <memory>
 #include <optional>
 #include <string>
@@ -1759,8 +1759,8 @@ TEST_CASE("The burst of a food is drawn on the board and goes", "[screens][effec
     const QImage before = app.render();
     const int leaf_before = count_pixels(before, rgb_of(tokens::LEAF));
     // The game runs on while the test waits for each picture, and the board draws the snake between its cells, so the
-    // edge of the snake can put a pixel or two more or less of leaf green into one picture than into the other. The burst
-    // is a dozen pixels or so, well clear of that.
+    // edge of the snake can put a pixel or two more or less of leaf green into one picture than into the other. The
+    // burst is a dozen pixels or so, well clear of that.
     constexpr int DRAWING_NOISE = 2;
 
     emit app.game().tickEvent(GameViewModel::Event::Ate);
@@ -1900,6 +1900,27 @@ TEST_CASE("The demo stops when the title goes", "[screens][attract]")
     const auto ticks = app.demo().session().simulation().ticks();
     QTest::qWait(400);
     CHECK(app.demo().session().simulation().ticks() == ticks);
+}
+
+TEST_CASE("The demo is a still picture with reduced motion", "[screens][attract]")
+{
+    App app;
+    app.profile().setReducedMotion(true);
+    QTest::qWait(50);
+    const auto ticks = app.demo().session().simulation().ticks();
+    QQuickItem* board = app.item("demoBoard");
+    const qreal place = board->y();
+    QTest::qWait(400);
+    CHECK(app.demo().session().simulation().ticks() == ticks);
+    CHECK(board->y() == place);
+
+    // It goes on when the switch is turned off again.
+    app.profile().setReducedMotion(false);
+    for (int i = 0; i < 100 && app.demo().session().simulation().ticks() == ticks; ++i)
+    {
+        QTest::qWait(20);
+    }
+    CHECK(app.demo().session().simulation().ticks() > ticks);
 }
 
 TEST_CASE("The demo does not use the seeds of the real game", "[screens][attract]")
