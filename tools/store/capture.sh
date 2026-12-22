@@ -81,8 +81,7 @@ take_device() {
         xcrun simctl uninstall "$udid" "$bundle" >/dev/null 2>&1 || true
         xcrun simctl install "$udid" "$app"
         SIMCTL_CHILD_QT_FORCE_STDERR_LOGGING=1 SIMCTL_CHILD_SNAKE_STORE_SCENE="$scene" \
-            xcrun simctl launch --console-pty "$udid" "$bundle" -AppleLanguages "(en-AU)" -AppleLocale en_AU \
-            >"$log" 2>&1 &
+            xcrun simctl launch --console-pty "$udid" "$bundle" >"$log" 2>&1 &
         pid=$!
         waited=0
         until grep -q "store scene $scene ready" "$log"; do
