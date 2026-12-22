@@ -160,7 +160,10 @@ and does not use https), so App Store Connect does not ask.
 > Play. Easy and Classic are open from the start; Portals (score 2,000 in Classic) and Hot potato (score 3,000 in
 > Classic) are shown on the title screen with their targets and open when the player has scored them, so a reviewer will
 > see them locked. Steering: swipe on the board, use the on-screen controls, or tilt the device. The
-> game works offline, collects no data and asks for no permission. The game has twelve achievements, kept on the device
+> game works offline and collects no data. A test copy (TestFlight, and the copy you review) starts a profiler for the
+> developer, so iOS may ask to allow the local network: the game plays the same whichever you choose. In the App Store
+> version the profiler is off; the switch is in Settings, About, after five taps on the version, then Developer. It sends
+> timings and details of the device, to a computer on the same network that connects to it, and the game asks for no other permission. The game has twelve achievements, kept on the device
 > and listed on the Achievements screen (the cup button on the title screen). Seven can be earned in Easy and Classic;
 > five need Portals or Hot potato to be open, so a reviewer will see those not earned. Game Center is optional: if the player is
 > signed in, the score of each game goes to the Game Center leaderboard of its mode and the achievements earned are
@@ -310,7 +313,8 @@ App Store Connect for whether they are required now.
   the build you submit, in particular "What the game keeps" (the achievements earned, the blueberry count and the modes
   finished are now in the file), "What leaves your device" (the score and the achievements earned, to Game Center for a
   signed-in player, and the About screen's link, which opens the browser) and the permissions line for iPhone and iPad
-  (none; Game Center asks to sign in itself, and tilt needs no permission).
+  (none, except the local network when the profiler is on, which it is in TestFlight and not in the App Store
+  ([Profiling](profiling.md)); Game Center asks to sign in itself, and tilt needs no permission).
 - **A privacy manifest.** Apple requires an app to declare, in `PrivacyInfo.xcprivacy`, the reason for any "required
   reason" system API it or its libraries use (file times, disk space, user defaults and the like). The repository has no
   such file of its own; the game reads and writes its save file and uses Qt, which may add one to the app. Apple's
@@ -338,6 +342,7 @@ for tilt, swipe and the d-pad, and what to write down.
 | Check | Result |
 |---|---|
 | Installs from TestFlight and opens; the icon and the name under it (Snake) are right | |
+| iOS asks to allow the local network on the first run; the game plays the same after either answer. Settings, About lists Developer, and Tracy on a computer connects to the device's address | |
 | The launch screen is the yellow of the title, not a white flash or a small window | |
 | A first run on a clean install: the title, Play, a game of Easy | |
 | Tilt steers the right way, on both axes; Settings, Invert axes, turns it; Recalibrate on the pause dialog works | |

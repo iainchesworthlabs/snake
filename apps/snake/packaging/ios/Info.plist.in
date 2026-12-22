@@ -54,8 +54,12 @@
     <key>NSHumanReadableCopyright</key>
     <string>${MACOSX_BUNDLE_COPYRIGHT}</string>
 
-    <!-- No usage text for any permission: the game asks for none (no camera, no microphone, no location, no photos).
-         The accelerometer, which tilt reads, needs no permission on iOS. -->
+    <!-- The one usage text: Tracy's profiler (docs/profiling.md) listens on the local network when it runs, which is by itself in
+         a TestFlight build, and in an App Store build only after the switch on the hidden Developer screen is turned on. The game
+         asks for no other permission (no camera, no microphone, no location, no photos). The accelerometer, which tilt
+         reads, needs none on iOS. -->
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Profiling lets the developer's computer on this network read how long the game takes to do things. It reads timings and details of this device, and nothing goes to the internet. The game plays the same without it.</string>
 
     <!-- A launch screen in the property list: without one iOS runs the program in a legacy 320 x 480 window and scales
          it up. The colour is the yellow of the page (Assets.xcassets, LaunchBackground). -->

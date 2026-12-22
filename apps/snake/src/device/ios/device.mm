@@ -260,6 +260,20 @@ std::unique_ptr<GameCenter> make_game_center()
     return std::make_unique<IosGameCenter>();
 }
 
+BuildChannel build_channel()
+{
+    // The system gives a TestFlight install a sandbox receipt and an App Store install a production one. (A copy that
+    // Apple's reviewers install has a sandbox receipt too, so it counts as TestFlight.) appStoreReceiptURL is
+    // deprecated from iOS 18 in favour of StoreKit 2's AppTransaction, which can only be awaited from Swift; the answer
+    // is needed before the window is made, and the URL still gives it.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    NSURL* const receipt = NSBundle.mainBundle.appStoreReceiptURL;
+#pragma clang diagnostic pop
+    return [receipt.lastPathComponent isEqualToString:@"sandboxReceipt"] ? BuildChannel::TESTFLIGHT
+                                                                         : BuildChannel::APP_STORE;
+}
+
 void lock_orientation(bool locked)
 {
     // UIKit asks the application delegate (and the property list) which orientations are allowed, and Qt's delegate

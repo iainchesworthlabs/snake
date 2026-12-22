@@ -4,6 +4,7 @@
 #include "input/qt_keys.hpp"
 #include "snake/input/action.hpp"
 #include "snake/input/key_map.hpp"
+#include "snake/profiling/zones.hpp"
 #include "snake/sim/autoplayer.hpp"
 #include "snake/sim/mode.hpp"
 #include "snake/sim/scoring.hpp"
@@ -269,6 +270,7 @@ void GameViewModel::advance(double seconds)
     {
         return;
     }
+    SNAKE_PROFILE_ZONE("model: advance");
     constexpr double MAX_US = std::numeric_limits<std::uint32_t>::max();
     m_Pacer.add(static_cast<std::uint32_t>(std::llround(std::min(seconds * 1.0e6, MAX_US))));
 

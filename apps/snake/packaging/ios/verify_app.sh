@@ -8,8 +8,9 @@
 # What it looks for:
 #
 #   * Info.plist is valid, names the identifier, the executable, the version, the
-#     icon set and a launch screen, says it is an iPhone/iPad program, and holds
-#     no usage text for a permission (the game asks for none), and shows the app was
+#     icon set and a launch screen, says it is an iPhone/iPad program, holds the
+#     local network text that Tracy's profiler needs (docs/profiling.md) and no usage
+#     text for another permission, and shows the app was
 #     built with the iOS 27 SDK or a later one (DTSDKName);
 #   * the compiled asset catalogue (the icon) is in the bundle;
 #   * the executable is for arm64 and links nothing outside the system: Qt is
@@ -67,8 +68,10 @@ key() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist" 2>/dev/null || true; }
 [ "$(key CFBundleIdentifier)" = "$bundle_id" ] || fail "CFBundleIdentifier is '$(key CFBundleIdentifier)'"
 [ "$(key CFBundleExecutable)" = "snake" ] || fail "CFBundleExecutable is '$(key CFBundleExecutable)'"
 for usage in NSCameraUsageDescription NSMicrophoneUsageDescription NSLocationWhenInUseUsageDescription NSPhotoLibraryUsageDescription; do
-  [ -z "$(key $usage)" ] || fail "Info.plist has $usage: the game asks for no permission"
+  [ -z "$(key $usage)" ] || fail "Info.plist has $usage: the game does not ask for that permission"
 done
+# Without the text iOS refuses the profiler's connections without saying so.
+[ -n "$(key NSLocalNetworkUsageDescription)" ] || fail "Info.plist has no NSLocalNetworkUsageDescription: the profiler of a TestFlight build could not be reached"
 [ "$(key CFBundleIconName)" = "AppIcon" ] || fail "CFBundleIconName is '$(key CFBundleIconName)'"
 [ -n "$(key UILaunchScreen)" ] || fail "Info.plist has no UILaunchScreen (iOS would run the program in a legacy window)"
 [ "$(key DTPlatformName)" = "iphoneos" ] || fail "DTPlatformName is '$(key DTPlatformName)'; this is not a device build"
@@ -82,7 +85,7 @@ if [ -n "$version" ]; then
 fi
 [ "$(key ITSAppUsesNonExemptEncryption)" = "false" ] || fail "ITSAppUsesNonExemptEncryption is '$(key ITSAppUsesNonExemptEncryption)': TestFlight would ask about encryption for every build"
 [ -n "$(key CFBundleVersion)" ] || fail "Info.plist has no CFBundleVersion (the build number)"
-echo "    Info.plist: identifier, executable, version $(key CFBundleShortVersionString) build $(key CFBundleVersion), icon, launch screen, no permission text, built with $sdk, iOS $(key MinimumOSVersion) or later"
+echo "    Info.plist: identifier, executable, version $(key CFBundleShortVersionString) build $(key CFBundleVersion), icon, launch screen, no permission text but the local network's, built with $sdk, iOS $(key MinimumOSVersion) or later"
 
 for required in \
     "$app/snake" \
