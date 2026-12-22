@@ -64,6 +64,12 @@ is not reliable enough to stand behind a green tick.
 
 Signing is the owner's. These two workflows use no secret.
 
+**The App Store pictures** come from `store-screenshots.yml`. It builds the `ios-simulator` preset on the same runner, and
+`tools/store/capture.sh` starts the game in an iPhone and an iPad Simulator of the sizes Apple asks for, once for each
+screen, and keeps the pictures as the artifact `store-screenshots` for 30 days. It fails when a screen does not come up or a
+picture has the wrong size. It runs by hand, and on a pull request that changes how the pictures are made; it is not a
+required check and uses no secret. The build can start on a named screen (`SNAKE_STORE_SCENES`), which no release can.
+
 **The signed iPhone and iPad build** is the `ios` job of `release.yml`. It and the `Game Center` workflow (below) are the
 only places a secret is used for iOS. It is off until the owner sets a repository variable: `SIGN_IOS_UPLOAD=true` for
 **TestFlight**, or `SIGN_IOS_ADHOC=true` for an

@@ -1,0 +1,91 @@
+name: Store screenshots
+
+# Takes the iPhone and iPad pictures for the App Store from the game running in the iOS Simulator (tools/store/capture.sh,
+# docs/app-store.md). The pictures are the artifact `store-screenshots`; a person looks at them and uploads them. No Apple
+# account and no secret. Not a required check: it runs by hand, and on a pull request that changes how the pictures are made.
+#   gh workflow run store-screenshots.yml --ref <branch>
+
+on:
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - "tools/store/**"
+      - "apps/snake/src/scene/**"
+      - ".github/workflows/store-screenshots.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: store-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+# No job gets more than it names below.
+permissions: {}
+
+env:
+  VCPKG_DISABLE_METRICS: "1"
+
+jobs:
+  screenshots:
+    name: Store screenshots (iOS Simulator)
+    runs-on: xcode-27
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The vcpkg toolchain is the toolchain file of every preset, iOS's included (it chains to Qt's): the manifest has one
+      # dependency for a device, miniaudio, which is a header.
+      - name: Set up vcpkg
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+
+      - name: Set up CMake
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@62629d3758e8fb846f6e1d32796d98795d010ebf # v0.1.42
+
+      # Two kits: Qt's iOS kit, and, installed alongside it by aqtinstall's --autodesktop (the action adds it), the macOS
+      # kit that supplies the host tools a cross build runs (moc, rcc, qmlcachegen, qsb, lrelease). The game uses Qt Quick and Qt
+      # Sensors (the accelerometer), so that module is installed. Not cached: the iOS kit is several gigabytes, and the repository's cache
+      # quota is better spent on the builds that run on every push.
+      - name: Install Qt (iOS kit and macOS host kit)
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: "6.12.0"
+          host: mac
+          target: ios
+          arch: ios
+          dir: ${{ runner.temp }}
+          aqtsource: "git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7"
+          modules: "qtsensors"
+          cache: false
+
+      - name: Name the Qt kits
+        shell: bash
+        run: |
+          echo "QT_ROOT_DIR=$RUNNER_TEMP/Qt/6.12.0/ios" >> "$GITHUB_ENV"
+          echo "QT_HOST_PATH=$RUNNER_TEMP/Qt/6.12.0/macos" >> "$GITHUB_ENV"
+
+      - name: Configure
+        run: cmake --preset ios-simulator
+
+      - name: Build
+        run: cmake --build --preset ios-simulator
+
+      - name: Take the pictures
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$(find build/ios-simulator -name snake.app -type d | head -n 1)"
+          [ -n "$app" ] || { echo "::error::no snake.app under build/ios-simulator"; exit 1; }
+          bash tools/store/capture.sh "$app" store-screenshots
+
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-screenshots
+          path: store-screenshots/
+          if-no-files-found: ignore
+          retention-days: 30

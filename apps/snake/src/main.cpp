@@ -6,6 +6,7 @@
 #include "platform/audio_output.hpp"
 #include "platform/sound_sink.hpp"
 #include "platform/touch_screen.hpp"
+#include "scene/store_scene.hpp"
 #include "snake/version.hpp"
 #include "snake/window_settings.hpp"
 #include "theme/theme.hpp"
@@ -152,6 +153,7 @@ int main(int argc, char* argv[])
                                  {QStringLiteral("saveFile"), save_path},
                                  {QStringLiteral("touchDevice"), snake::ui::has_touch_screen()}});
     engine.loadFromModule("SnakeApp", "Main");
+    snake::ui::show_store_scene(engine);
 
     if (parser.isSet(smoke_test))
     {

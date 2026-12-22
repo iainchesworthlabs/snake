@@ -36,6 +36,7 @@ include(IclQtApp)
 
 option(SNAKE_BUILD_TESTS "Build the tests" ON)
 option(SNAKE_BUILD_GUI "Build the Qt application" ON)
+option(SNAKE_STORE_SCENES "Let the application start on a screen of the App Store pictures (never in a release)" OFF)
 
 if(SNAKE_BUILD_TESTS)
     include(CTest)

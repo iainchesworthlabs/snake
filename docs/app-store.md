@@ -174,8 +174,12 @@ the game (a separate pull request), not something to put in the notes.
 ### Screenshots
 
 Apple needs real screenshots of the app, taken on a device or in the Simulator. The pictures on the website are renders
-of the game's phone layout on a computer and are the wrong sizes and not allowed here. Take them from the TestFlight build:
-make-believe names on the leaderboard, as the website's pictures have, never a real name.
+of the game's phone layout on a computer and are the wrong sizes and not allowed here. `store-screenshots.yml` takes them:
+it builds the game for the iOS Simulator, starts it on each screen and keeps the pictures as the artifact
+`store-screenshots`. The names on the leaderboard are made up (MAYA, LEO, JUNO, KAI, POPPY, SAM), and the games are played by
+the title screen's player. Look at every picture before it is uploaded.
+
+    gh workflow run store-screenshots.yml --ref develop
 
 | Device | Required | Size (portrait) |
 |---|---|---|
