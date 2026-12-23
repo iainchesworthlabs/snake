@@ -239,7 +239,7 @@ FocusScope {
         anchors.fill: parent
         visible: false
         title: qsTr("Reset the %1 leaderboard?").arg(root.resetModeName)
-        message: qsTr("Every score on it will be deleted. This cannot be undone.")
+        message: qsTr("This deletes all its scores. You cannot get them back.")
         confirmText: qsTr("Reset")
         cancelText: qsTr("Keep my scores")
         onConfirmed: {

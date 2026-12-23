@@ -20,9 +20,9 @@ FocusScope {
         if (profile.newBest)
             return qsTr("New best!");
         if (profile.pointsToBest > 0)
-            return qsTr("%L1 more to beat your best.").arg(profile.pointsToBest);
+            return qsTr("Your score is %L1 points below your best.").arg(profile.pointsToBest);
         if (profile.pointsToBest === 0)
-            return qsTr("You matched your best.");
+            return qsTr("Your score is equal to your best.");
         return "";
     }
 

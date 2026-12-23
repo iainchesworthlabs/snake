@@ -124,7 +124,7 @@ TEST_CASE("Easy and Classic are open and can be started, with their rules in wor
           static_cast<int>(GameViewModel::Mode::Easy));
     CHECK(value(modes, Entry::Classic, ModeListModel::GameModeRole).toInt() ==
           static_cast<int>(GameViewModel::Mode::Classic));
-    CHECK(value(modes, Entry::Easy, ModeListModel::DetailRole).toString() == "Slower snake. Walls wrap around.");
+    CHECK(value(modes, Entry::Easy, ModeListModel::DetailRole).toString() == "Slower snake. Go through the walls.");
     CHECK(value(modes, Entry::Classic, ModeListModel::DetailRole).toString() == "Faster snake. Walls end the game.");
 }
 
@@ -142,8 +142,9 @@ TEST_CASE("Portals and Hot potato are locked, with what it takes to open them, a
           static_cast<int>(GameViewModel::Mode::Portals));
     CHECK(value(modes, Entry::HotPotato, ModeListModel::GameModeRole).toInt() ==
           static_cast<int>(GameViewModel::Mode::HotPotato));
-    CHECK(value(modes, Entry::Portals, ModeListModel::DetailRole).toString() == "Unlocks at 2,000 in Classic");
-    CHECK(value(modes, Entry::HotPotato, ModeListModel::DetailRole).toString() == "Unlocks at 3,000 in Classic");
+    CHECK(value(modes, Entry::Portals, ModeListModel::DetailRole).toString() == "Get 2,000 points in Classic to open");
+    CHECK(value(modes, Entry::HotPotato, ModeListModel::DetailRole).toString() ==
+          "Get 3,000 points in Classic to open");
 }
 
 TEST_CASE("An unknown row or role gives nothing", "[modes]")
@@ -171,7 +172,8 @@ TEST_CASE("A score that opens a mode unlocks it for good and says so", "[profile
     // Open: not locked, and it can be chosen. The other is still locked.
     CHECK_FALSE(value(modes, Entry::Portals, ModeListModel::LockedRole).toBool());
     CHECK(value(modes, Entry::Portals, ModeListModel::SelectableRole).toBool());
-    CHECK(value(modes, Entry::Portals, ModeListModel::DetailRole).toString() == "Paired portals. Step in, pop out.");
+    CHECK(value(modes, Entry::Portals, ModeListModel::DetailRole).toString() ==
+          "Go into one portal. Come out of the other.");
     CHECK(value(modes, Entry::HotPotato, ModeListModel::LockedRole).toBool());
     CHECK_FALSE(value(modes, Entry::HotPotato, ModeListModel::SelectableRole).toBool());
 
@@ -1064,13 +1066,13 @@ TEST_CASE("The achievement list has the twelve achievements in order, none earne
 
     CHECK(row(list, Achievement::WRAP, AchievementListModel::NameRole).toString() == "Through the wall");
     CHECK(row(list, Achievement::WRAP, AchievementListModel::DescriptionRole).toString() ==
-          "Leave one side of the board in Easy and come back on the other.");
+          "In Easy, go through one side of the board and come back on the opposite side.");
     CHECK(row(list, Achievement::COMBO, AchievementListModel::DescriptionRole).toString() ==
           "Eat a blueberry worth 50 points.");
     CHECK(row(list, Achievement::BERRIES_100, AchievementListModel::NameRole).toString() == "100 blueberries");
     CHECK(row(list, Achievement::BERRIES_1000, AchievementListModel::NameRole).toString() == "1,000 blueberries");
     CHECK(row(list, Achievement::BERRIES_1000, AchievementListModel::DescriptionRole).toString() ==
-          "Eat 1,000 blueberries, over as many games as it takes.");
+          "Eat a total of 1,000 blueberries in one or more games.");
     CHECK(row(list, Achievement::ALL_MODES, AchievementListModel::NameRole).toString() == "All four modes");
     CHECK(row(list, Achievement::HOT_POTATO, AchievementListModel::DescriptionRole).toString() ==
           "Open the Hot potato mode.");

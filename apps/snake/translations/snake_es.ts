@@ -93,11 +93,11 @@
         <translation>¡Nuevo récord!</translation>
     </message>
     <message>
-        <source>%L1 more to beat your best.</source>
+        <source>Your score is %L1 points below your best.</source>
         <translation>Te faltan %L1 para superar tu récord.</translation>
     </message>
     <message>
-        <source>You matched your best.</source>
+        <source>Your score is equal to your best.</source>
         <translation>Igualaste tu récord.</translation>
     </message>
     <message>
@@ -163,7 +163,7 @@
         <translation>Calibrando la inclinación</translation>
     </message>
     <message>
-        <source>Hold the phone how you like to play.</source>
+        <source>Hold the phone in the position that you will use.</source>
         <translation>Sujeta el teléfono como te guste jugar.</translation>
     </message>
     <message>
@@ -447,7 +447,7 @@
         <translation>¿Reiniciar la clasificación %1?</translation>
     </message>
     <message>
-        <source>Every score on it will be deleted. This cannot be undone.</source>
+        <source>This deletes all its scores. You cannot get them back.</source>
         <translation>Se borrarán todas las puntuaciones. No se puede deshacer.</translation>
     </message>
     <message>
@@ -554,11 +554,11 @@
         <translation>Los cuatro modos</translation>
     </message>
     <message>
-        <source>Leave one side of the board in Easy and come back on the other.</source>
+        <source>In Easy, go through one side of the board and come back on the opposite side.</source>
         <translation>Sal por un lado del tablero en Fácil y vuelve a entrar por el otro.</translation>
     </message>
     <message>
-        <source>Eat a bonus item before it goes.</source>
+        <source>Eat a bonus item.</source>
         <translation>Come un objeto extra antes de que desaparezca.</translation>
     </message>
     <message>
@@ -566,15 +566,15 @@
         <translation>Come un arándano que valga %L1 puntos.</translation>
     </message>
     <message>
-        <source>Beat the top score on a mode&apos;s leaderboard.</source>
+        <source>Get a higher score than the top score of a mode.</source>
         <translation>Supera la mejor puntuación de la clasificación de un modo.</translation>
     </message>
     <message>
-        <source>Eat until the snake is as fast as it gets.</source>
+        <source>Eat until the snake moves at its maximum speed.</source>
         <translation>Come hasta que la serpiente vaya lo más rápido posible.</translation>
     </message>
     <message>
-        <source>Eat %L1 blueberries, over as many games as it takes.</source>
+        <source>Eat a total of %L1 blueberries in one or more games.</source>
         <translation>Come %L1 arándanos, en las partidas que hagan falta.</translation>
     </message>
     <message>
@@ -582,7 +582,7 @@
         <translation>Abre el modo Portales.</translation>
     </message>
     <message>
-        <source>Go into a portal and come out of its twin.</source>
+        <source>Go into one portal and come out of the other portal of the pair.</source>
         <translation>Entra en un portal y sal por su gemelo.</translation>
     </message>
     <message>
@@ -590,18 +590,18 @@
         <translation>Abre el modo Patata caliente.</translation>
     </message>
     <message>
-        <source>Drop a bomb with Shed before it goes off.</source>
+        <source>Use Shed to release a bomb before it explodes.</source>
         <translation>Suelta una bomba con Soltar antes de que explote.</translation>
     </message>
     <message>
-        <source>Finish a game in each of the four modes.</source>
+        <source>Complete a game in each of the four modes.</source>
         <translation>Termina una partida en cada uno de los cuatro modos.</translation>
     </message>
 </context>
 <context>
     <name>snake::ui::ModeListModel</name>
     <message>
-        <source>Slower snake. Walls wrap around.</source>
+        <source>Slower snake. Go through the walls.</source>
         <translation>Serpiente más lenta. Las paredes dan la vuelta.</translation>
     </message>
     <message>
@@ -609,15 +609,15 @@
         <translation>Serpiente más rápida. Las paredes acaban el juego.</translation>
     </message>
     <message>
-        <source>Paired portals. Step in, pop out.</source>
+        <source>Go into one portal. Come out of the other.</source>
         <translation>Portales gemelos. Entra y sal.</translation>
     </message>
     <message>
-        <source>Bombs! Shed your tail in time.</source>
+        <source>Release the bomb before it explodes.</source>
         <translation>¡Bombas! Suelta la cola a tiempo.</translation>
     </message>
     <message>
-        <source>Unlocks at %L1 in %2</source>
+        <source>Get %L1 points in %2 to open</source>
         <translation>Se desbloquea con %L1 en %2</translation>
     </message>
     <message>

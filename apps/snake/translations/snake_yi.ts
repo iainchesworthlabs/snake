@@ -93,11 +93,11 @@
         <translation>נײַער רעקאָרד!</translation>
     </message>
     <message>
-        <source>%L1 more to beat your best.</source>
+        <source>Your score is %L1 points below your best.</source>
         <translation>נאָך %L1 צו שלאָגן דעם רעקאָרד.</translation>
     </message>
     <message>
-        <source>You matched your best.</source>
+        <source>Your score is equal to your best.</source>
         <translation>דו האָסט דערגרייכט דײַן רעקאָרד.</translation>
     </message>
     <message>
@@ -163,7 +163,7 @@
         <translation>מען שטעלט איין דעם נייג</translation>
     </message>
     <message>
-        <source>Hold the phone how you like to play.</source>
+        <source>Hold the phone in the position that you will use.</source>
         <translation>האַלט דעם טעלעפאָן ווי דו ווילסט שפּילן.</translation>
     </message>
     <message>
@@ -447,7 +447,7 @@
         <translation>שטעל איבער די „%1“ רעקאָרד־טאָוול?</translation>
     </message>
     <message>
-        <source>Every score on it will be deleted. This cannot be undone.</source>
+        <source>This deletes all its scores. You cannot get them back.</source>
         <translation>אַלע פּונקטן וועלן אויסגעמעקט ווערן. מען קען עס נישט צוריקבײַטן.</translation>
     </message>
     <message>
@@ -554,11 +554,11 @@
         <translation>אַלע פֿיר מאָדעס</translation>
     </message>
     <message>
-        <source>Leave one side of the board in Easy and come back on the other.</source>
+        <source>In Easy, go through one side of the board and come back on the opposite side.</source>
         <translation>גיי אַרויס פֿון איין זײַט פֿון דעם ברעט אין גרינג און קום צוריק פֿון דער אַנדערער.</translation>
     </message>
     <message>
-        <source>Eat a bonus item before it goes.</source>
+        <source>Eat a bonus item.</source>
         <translation>עס אַ באָנוס זאַך איידער עס גייט אַוועק.</translation>
     </message>
     <message>
@@ -566,15 +566,15 @@
         <translation>עס אַ בלוביער וואָס איז ווערט %L1 פּונקטן.</translation>
     </message>
     <message>
-        <source>Beat the top score on a mode&apos;s leaderboard.</source>
+        <source>Get a higher score than the top score of a mode.</source>
         <translation>שלאָג דעם העכסטן רעזולטאַט אין דער ליסטע פֿון אַ מאָדע.</translation>
     </message>
     <message>
-        <source>Eat until the snake is as fast as it gets.</source>
+        <source>Eat until the snake moves at its maximum speed.</source>
         <translation>עס ביז דער שלאַנג איז ווי גיך ווי מעגלעך.</translation>
     </message>
     <message>
-        <source>Eat %L1 blueberries, over as many games as it takes.</source>
+        <source>Eat a total of %L1 blueberries in one or more games.</source>
         <translation>עס %L1 בלוביערן, אין ווי פֿיל שפּילן ס&apos;איז נייטיק.</translation>
     </message>
     <message>
@@ -582,7 +582,7 @@
         <translation>עפֿן דעם מאָדע טויערן.</translation>
     </message>
     <message>
-        <source>Go into a portal and come out of its twin.</source>
+        <source>Go into one portal and come out of the other portal of the pair.</source>
         <translation>גיי אַרײַן אין אַ טויער און קום אַרויס פֿון זײַן צווילינג.</translation>
     </message>
     <message>
@@ -590,18 +590,18 @@
         <translation>עפֿן דעם מאָדע הייסער קאַרטאָפֿל.</translation>
     </message>
     <message>
-        <source>Drop a bomb with Shed before it goes off.</source>
+        <source>Use Shed to release a bomb before it explodes.</source>
         <translation>וואַרף אַ באָמבע מיט וואַרף איידער זי פּלאַצט.</translation>
     </message>
     <message>
-        <source>Finish a game in each of the four modes.</source>
+        <source>Complete a game in each of the four modes.</source>
         <translation>ענדיק אַ שפּיל אין יעדן פֿון די פֿיר מאָדעס.</translation>
     </message>
 </context>
 <context>
     <name>snake::ui::ModeListModel</name>
     <message>
-        <source>Slower snake. Walls wrap around.</source>
+        <source>Slower snake. Go through the walls.</source>
         <translation>סלאָווער שלאַנג. די ווענט ווערן פֿאַרבונדן.</translation>
     </message>
     <message>
@@ -609,15 +609,15 @@
         <translation>שנעלער שלאַנג. אַ וואַנט ענדיקט דעם שפּיל.</translation>
     </message>
     <message>
-        <source>Paired portals. Step in, pop out.</source>
+        <source>Go into one portal. Come out of the other.</source>
         <translation>פּאָרטאַל־פּאָרן. אַרײַן, אַרויס.</translation>
     </message>
     <message>
-        <source>Bombs! Shed your tail in time.</source>
+        <source>Release the bomb before it explodes.</source>
         <translation>באָמבעס! וואַרף אַוועק דעם עק צײַטלעך.</translation>
     </message>
     <message>
-        <source>Unlocks at %L1 in %2</source>
+        <source>Get %L1 points in %2 to open</source>
         <translation>ווערט אָפֿן ביי %L1 אין %2</translation>
     </message>
     <message>

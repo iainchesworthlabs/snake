@@ -93,15 +93,15 @@ QVariant ModeListModel::data(const QModelIndex& index, int role) const
         switch (entry)
         {
         case Entry::Easy:
-            return tr("Slower snake. Walls wrap around.");
+            return tr("Slower snake. Go through the walls.");
         case Entry::Classic:
             return tr("Faster snake. Walls end the game.");
         case Entry::Portals:
-            return tr("Paired portals. Step in, pop out.");
+            return tr("Go into one portal. Come out of the other.");
         case Entry::HotPotato:
             break;
         }
-        return tr("Bombs! Shed your tail in time.");
+        return tr("Release the bomb before it explodes.");
     case LockedRole:
         return locked(entry);
     case SelectableRole:
@@ -110,7 +110,7 @@ QVariant ModeListModel::data(const QModelIndex& index, int role) const
         if (const auto unlockable = unlockable_of(entry); unlockable && locked(entry))
         {
             const profile::UnlockRule rule = profile::unlock_rule(*unlockable);
-            return tr("Unlocks at %L1 in %2").arg(rule.score).arg(name_of(entry_of(rule.mode)));
+            return tr("Get %L1 points in %2 to open").arg(rule.score).arg(name_of(entry_of(rule.mode)));
         }
         return data(index, DescriptionRole);
     case GameModeRole:

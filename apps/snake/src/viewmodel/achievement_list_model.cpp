@@ -60,11 +60,8 @@ QVariant AchievementListModel::data(const QModelIndex& index, int role) const
 QHash<int, QByteArray> AchievementListModel::roleNames() const
 {
     return {
-        {NumberRole, "number"},
-        {NameRole, "name"},
-        {DescriptionRole, "description"},
-        {EarnedRole, "earned"},
-        {ProgressRole, "progress"},
+        {NumberRole, "number"}, {NameRole, "name"},         {DescriptionRole, "description"},
+        {EarnedRole, "earned"}, {ProgressRole, "progress"},
     };
 }
 
@@ -110,31 +107,31 @@ QString AchievementListModel::description_of(profile::Achievement achievement)
     switch (achievement)
     {
     case profile::Achievement::WRAP:
-        return tr("Leave one side of the board in Easy and come back on the other.");
+        return tr("In Easy, go through one side of the board and come back on the opposite side.");
     case profile::Achievement::BONUS:
-        return tr("Eat a bonus item before it goes.");
+        return tr("Eat a bonus item.");
     case profile::Achievement::COMBO:
         return tr("Eat a blueberry worth %L1 points.").arg(sim::Scoring::FOOD_POINTS * sim::Scoring::MAX_COMBO);
     case profile::Achievement::BEST:
-        return tr("Beat the top score on a mode's leaderboard.");
+        return tr("Get a higher score than the top score of a mode.");
     case profile::Achievement::SPEED:
-        return tr("Eat until the snake is as fast as it gets.");
+        return tr("Eat until the snake moves at its maximum speed.");
     case profile::Achievement::BERRIES_100:
-        return tr("Eat %L1 blueberries, over as many games as it takes.").arg(profile::BERRIES_100_TARGET);
+        return tr("Eat a total of %L1 blueberries in one or more games.").arg(profile::BERRIES_100_TARGET);
     case profile::Achievement::BERRIES_1000:
-        return tr("Eat %L1 blueberries, over as many games as it takes.").arg(profile::BERRIES_1000_TARGET);
+        return tr("Eat a total of %L1 blueberries in one or more games.").arg(profile::BERRIES_1000_TARGET);
     case profile::Achievement::PORTALS:
         return tr("Open the Portals mode.");
     case profile::Achievement::PORTAL:
-        return tr("Go into a portal and come out of its twin.");
+        return tr("Go into one portal and come out of the other portal of the pair.");
     case profile::Achievement::HOT_POTATO:
         return tr("Open the Hot potato mode.");
     case profile::Achievement::SHED:
-        return tr("Drop a bomb with Shed before it goes off.");
+        return tr("Use Shed to release a bomb before it explodes.");
     case profile::Achievement::ALL_MODES:
         break;
     }
-    return tr("Finish a game in each of the four modes.");
+    return tr("Complete a game in each of the four modes.");
 }
 
 } // namespace snake::ui
