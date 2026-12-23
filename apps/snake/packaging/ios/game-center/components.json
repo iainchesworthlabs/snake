@@ -42,7 +42,7 @@
       "achievableMoreThanOnce": false,
       "en": {
         "name": "Through the wall",
-        "preEarnedDescription": "In Easy, leave one side of the board and come back on the other.",
+        "preEarnedDescription": "In Easy, go through one side of the board and come back on the opposite side.",
         "earnedDescription": "You went through the wall in Easy."
       }
     },
@@ -54,7 +54,7 @@
       "achievableMoreThanOnce": false,
       "en": {
         "name": "Bonus item",
-        "preEarnedDescription": "Eat a bonus item before it goes.",
+        "preEarnedDescription": "Eat a bonus item.",
         "earnedDescription": "You ate a bonus item."
       }
     },
@@ -66,8 +66,8 @@
       "achievableMoreThanOnce": false,
       "en": {
         "name": "Top combo",
-        "preEarnedDescription": "Eat a blueberry at the top combo.",
-        "earnedDescription": "You ate a blueberry at the top combo."
+        "preEarnedDescription": "Eat a blueberry when the combo is at its maximum.",
+        "earnedDescription": "You ate a blueberry at the maximum combo."
       }
     },
     {
@@ -78,8 +78,8 @@
       "achievableMoreThanOnce": false,
       "en": {
         "name": "New best",
-        "preEarnedDescription": "Beat the top score on a mode's leaderboard on your device.",
-        "earnedDescription": "You beat your best score."
+        "preEarnedDescription": "Get a higher score than the top score of a mode on your device.",
+        "earnedDescription": "You got a new best score."
       }
     },
     {
@@ -90,8 +90,8 @@
       "achievableMoreThanOnce": false,
       "en": {
         "name": "Top speed",
-        "preEarnedDescription": "Eat until the snake is as fast as it gets.",
-        "earnedDescription": "Your snake reached its top speed."
+        "preEarnedDescription": "Eat until the snake moves at its maximum speed.",
+        "earnedDescription": "Your snake moved at its maximum speed."
       }
     },
     {
@@ -102,8 +102,8 @@
       "achievableMoreThanOnce": false,
       "en": {
         "name": "100 blueberries",
-        "preEarnedDescription": "Eat 100 blueberries, over as many games as it takes.",
-        "earnedDescription": "You have eaten 100 blueberries."
+        "preEarnedDescription": "Eat a total of 100 blueberries in one or more games.",
+        "earnedDescription": "You ate 100 blueberries."
       }
     },
     {
@@ -114,8 +114,8 @@
       "achievableMoreThanOnce": false,
       "en": {
         "name": "1,000 blueberries",
-        "preEarnedDescription": "Eat 1,000 blueberries, over as many games as it takes.",
-        "earnedDescription": "You have eaten 1,000 blueberries."
+        "preEarnedDescription": "Eat a total of 1,000 blueberries in one or more games.",
+        "earnedDescription": "You ate 1,000 blueberries."
       }
     },
     {
@@ -138,7 +138,7 @@
       "achievableMoreThanOnce": false,
       "en": {
         "name": "Through a portal",
-        "preEarnedDescription": "Go into a portal and come out of its twin.",
+        "preEarnedDescription": "Go into one portal and come out of the other portal of the pair.",
         "earnedDescription": "You went through a portal."
       }
     },
@@ -162,8 +162,8 @@
       "achievableMoreThanOnce": false,
       "en": {
         "name": "Shed in time",
-        "preEarnedDescription": "Drop a bomb with Shed before it goes off.",
-        "earnedDescription": "You shed a bomb in time."
+        "preEarnedDescription": "Use Shed to release a bomb before it explodes.",
+        "earnedDescription": "You released a bomb before it exploded."
       }
     },
     {
@@ -174,8 +174,8 @@
       "achievableMoreThanOnce": false,
       "en": {
         "name": "All four modes",
-        "preEarnedDescription": "Finish a game in each of the four modes.",
-        "earnedDescription": "You finished a game in all four modes."
+        "preEarnedDescription": "Complete a game in each of the four modes.",
+        "earnedDescription": "You completed a game in all four modes."
       }
     }
   ]
