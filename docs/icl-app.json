@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "name": "Snake",
+  "family": "games",
+  "summary": "Steer the snake and eat the blueberries. The game has four modes, and it is free.",
+  "tags": ["Windows", "macOS", "Linux"],
+  "status": "available",
+  "icon": "assets/img/icon-1024.png",
+  "order": 100
+}
