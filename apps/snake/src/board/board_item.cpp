@@ -2,6 +2,7 @@
 #include "board/board_item.hpp"
 
 #include "board/board_scene.hpp"
+#include "snake/profiling/zones.hpp"
 #include "viewmodel/game_view_model.hpp"
 
 #include <QMatrix4x4>
@@ -98,10 +99,10 @@ void BoardItem::setGame(GameViewModel* game)
     m_Game = game;
     if (m_Game)
     {
-        connect(m_Game, &GameViewModel::boardChanged, this, [this] { update(); });
-        connect(m_Game, &GameViewModel::progressChanged, this, [this] { update(); });
+        connect(m_Game, &GameViewModel::boardChanged, this, [this] { redraw(); });
+        connect(m_Game, &GameViewModel::progressChanged, this, [this] { redraw(); });
     }
-    update();
+    redraw();
     emit gameChanged();
 }
 
@@ -118,9 +119,9 @@ void BoardItem::setEffects(EffectsModel* effects)
     m_Effects = effects;
     if (m_Effects)
     {
-        connect(m_Effects, &EffectsModel::changed, this, [this] { update(); });
+        connect(m_Effects, &EffectsModel::changed, this, [this] { redraw(); });
     }
-    update();
+    redraw();
     emit effectsChanged();
 }
 
@@ -132,12 +133,31 @@ void BoardItem::setFoodLift(qreal lift)
         return;
     }
     m_FoodLift = lift;
-    update();
+    redraw();
     emit foodLiftChanged();
+}
+
+void BoardItem::redraw()
+{
+    if (isVisible())
+    {
+        update();
+    }
+}
+
+void BoardItem::itemChange(ItemChange change, const ItemChangeData& value)
+{
+    // What changed while the board was hidden is drawn when it shows.
+    if (change == ItemVisibleHasChanged)
+    {
+        redraw();
+    }
+    QQuickItem::itemChange(change, value);
 }
 
 QSGNode* BoardItem::updatePaintNode(QSGNode* old_node, UpdatePaintNodeData* /*data*/)
 {
+    SNAKE_PROFILE_ZONE("render: board");
     QSGNode* root = old_node != nullptr ? old_node : make_root();
 
     const board_scene::Layout layout = board_scene::layout_for(size().toSize());

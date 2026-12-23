@@ -26,6 +26,9 @@ namespace
 class AndroidHaptics final : public Haptics
 {
 public:
+    // The vibrator service has nothing to get ready.
+    void prepare() override {}
+
     void tap() override
     {
         vibrate(15, 90);
@@ -83,6 +86,11 @@ std::unique_ptr<Haptics> make_haptics()
 std::unique_ptr<GameCenter> make_game_center()
 {
     return std::make_unique<NoGameCenter>();
+}
+
+BuildChannel build_channel()
+{
+    return BuildChannel::RELEASE;
 }
 
 void lock_orientation(bool locked)

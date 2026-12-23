@@ -9,9 +9,8 @@ description: "What has been added to Snake so far."
 </div></section>
 
 <section class="sk-text">
-<!-- OWNER DECISION: a version number and release date go in the heading when the first version is released. -->
-<h2>Not yet released</h2>
-<p>Snake has pre-release packages on <a href="https://github.com/iainchesworthlabs/snake/releases">GitHub</a>. This is what the game has so far.</p>
+<h2>Version 1.0.0, 23 December 2026</h2>
+<p>The first release. The packages for Linux, macOS and Windows are on <a href="https://github.com/iainchesworthlabs/snake/releases">GitHub</a>.</p>
 <ul>
 <li>Four modes: Easy, Classic, Portals and Hot potato</li>
 <li>A leaderboard for each mode, with names, kept on your device</li>

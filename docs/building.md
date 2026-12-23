@@ -98,9 +98,9 @@ cmake --preset android-arm64-debuggable
 cmake --build --preset android-arm64-debuggable
 ```
 
-The APK is under `build/android-arm64-debuggable`. `apps/snake/packaging/android/verify_apk.sh <apk> --version 0.2.0 --signed`
-reads the finished package and checks the application id, the platform levels, that it asks for no permission, that
-it is for `arm64-v8a` only and that it has an icon. `android-arm64-release` is the unsigned release configuration: a
+The APK is under `build/android-arm64-debuggable`. `apps/snake/packaging/android/verify_apk.sh <apk> --version 1.0.0 --signed`
+reads the finished package and checks the application id, the platform levels, that it asks for no permission but the
+vibrator, that it is for `arm64-v8a` only and that it has an icon. `android-arm64-release` is the unsigned release configuration: a
 package signed with an upload key needs `QT_ANDROID_SIGN_APK` or `QT_ANDROID_SIGN_AAB` and the `QT_ANDROID_KEYSTORE_*`
 variables, which are the owner's.
 
@@ -116,7 +116,7 @@ cmake --build --preset ios-release
 ```
 
 The build is unsigned and needs no Apple account. `apps/snake/packaging/ios/verify_app.sh build/ios-release/Release-iphoneos/snake.app`
-checks the bundle: the identifier, the icon, the launch screen, that no permission text is in `Info.plist`, that the
+checks the bundle: the identifier, the icon, the launch screen, that the only permission text in `Info.plist` is the local network's ([Profiling](profiling.md)), that the
 executable is `arm64` and links only the system. A signed build, for a device or the store, is the owner's, with the
 owner's account and provisioning profile. Build with Xcode 27 or later: the iOS build is made with the iOS 27 SDK or a later
 one, CI runs it on the `xcode-27` runner, and `verify_app.sh` fails a bundle whose `DTSDKName` is older.
@@ -125,6 +125,9 @@ Qt is static on iOS and the game's fonts and texts are resources, so the bundle 
 and the compiled icons.
 
 To build without Qt, configure with `-DSNAKE_BUILD_GUI=OFF`; only the library and its tests are built.
+
+`-DSNAKE_STORE_SCENES=ON` lets the application start on a screen named by the environment variable `SNAKE_STORE_SCENE`, for
+the App Store pictures. It is off, and no release turns it on.
 
 ## Presets
 
@@ -136,14 +139,18 @@ ctest --preset linux-debug
 
 | Preset | Purpose |
 |---|---|
-| `linux-debug` | Debug with Tracy available (feature `profiling`) |
-| `linux-release` | Optimised build |
+| `linux-debug` | Debug, with Tracy started when the game starts |
+| `linux-release` | Optimised build, with Tracy started only by a switch |
 | `linux-asan-ubsan` | AddressSanitizer and UndefinedBehaviorSanitizer |
 | `linux-tsan` | ThreadSanitizer |
 | `linux-coverage` | Instrumented build for gcovr |
 | `macos-release`, `windows-msvc-release`, `windows-msvc-asan` | Platform builds |
 | `android-arm64-debuggable`, `android-arm64-release` | An Android package (above) |
 | `ios-release` | An iOS bundle, unsigned (above) |
+| `ios-simulator` | The game for the iOS Simulator, for the App Store pictures (`SNAKE_STORE_SCENES`); never released |
+
+The Debug and Release presets, except Android's, inherit the hidden `tracy` preset, which builds Tracy's client from the overlay
+port `cmake/ports/tracy`. [Profiling with Tracy](profiling.md) says when it runs and how to connect.
 
 Sanitizers, Tracy, coverage and fuzzing exclude each other. The configure step stops with a
 message when two are enabled.

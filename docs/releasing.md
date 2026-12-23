@@ -27,7 +27,26 @@
    detached GPG signatures, an SPDX SBOM and build provenance, creates the GitHub Release, and for a
    final release fast-forwards `main` to the tag.
 
-`main` only ever moves by that fast-forward. The docs site is not deployed from `main`: a push to the branch `site` deploys it, and `publish-site.yml` moves that branch (see `docs/ci.md`, "Publishing the site").
+`main` only ever moves by that fast-forward. The docs site is not deployed from `main`: a push to the branch `site` deploys it.
+
+## The site
+
+The live site (<https://iainchesworthlabs.com/snake/>) describes the latest published release, a release candidate
+included. After the publish job has made the release, the job `Move the site branch` moves the branch `site` to the tag,
+and `docs.yml` builds the pages of that tag and deploys them. So `docs/whats-new.md` should name the release in the pull
+request that assembles the changelog, and the pages of a release are the ones in its tag. Check the run of `Docs` that the
+push to `site` started.
+
+The move is always a fast-forward. Between releases a change to the pages alone can go live without a release
+([Publishing the site between releases](ci.md#publishing-the-site-between-releases)), which puts commits on `site` that the
+tag does not have. The job compares the tag with `site`:
+
+- No branch: it is created at the tagged commit.
+- The tag is ahead of `site`, or the same: `site` moves to the tagged commit.
+- Both have commits the other lacks (after a pages-only publish): a merge commit with the tree of the tag, with `site` and
+  the tag as its parents, and `site` moves to it. The pages published in between are in the tag already, because they came
+  from `develop`.
+- `site` is already past the tag (a re-run of an old release): it is left alone, and the job says so.
 
 ## Verifying a download
 

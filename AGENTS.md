@@ -38,6 +38,7 @@ This file applies to any automated contributor. Read it before changing the repo
 | Test labels or phases | `docs/testing.md` |
 | A workflow in `.github/workflows` | `docs/ci.md`; pin every `uses:` to a full SHA with a version comment |
 | Which paths need a build | `.github/ci/plan.json` |
+| A new page of the site, or another file the site is built from | `tools/docs/site_paths.json` and the `paths:` of `publish-site.yml` |
 | Coverage for a component | `tools/coverage-floors.json` (raise it when coverage rose) |
 | Files that add a preprocessor directive | `tools/preprocessor-baseline.json` only through `--update-baseline` when the count fell |
 | A new source file | The SPDX licence header, copied from an existing file |

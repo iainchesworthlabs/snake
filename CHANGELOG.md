@@ -3,7 +3,7 @@
 All notable changes are listed here. Each release section is assembled from the
 fragments in `changelog.d/`.
 
-## [1.0.0] - 2026-11-20
+## [1.0.0] - 2026-12-23
 
 ### Added
 
@@ -39,9 +39,15 @@ fragments in `changelog.d/`.
 
 - **A volume setting.** Settings has a volume from silent to full, turned down and up with the minus and plus buttons or the left and right arrow keys, and kept with the other settings. Sound and Music are still there on top of it. (Saves from the earlier builds still open, at full volume.)
 
+- **The game can be profiled with Tracy.** A new Developer screen, in Settings under About, has a switch that lets the Tracy profiler on a computer on the same network read how long the game takes to do things. It is on in TestFlight and Debug builds. In every other build it is off, and the screen shows after five taps on the version. The Android package has no profiler.
+
+- **The Developer screen shows where to connect Tracy.** While the profiler runs, the screen lists the device's addresses on its network, so there is no need to look them up in the system's settings.
+
 ### Changed
 
 - **The joystick's diagonals are narrower.** The corner of the joystick now starts 33 degrees off a straight direction, not 25, so a thumb that sweeps from one straight direction to the next no longer turns the snake back the way it came. The four straight directions are wider and easier to hold.
+
+- **The blueberry is easier to see.** It has a cream edge, because its blue was close to the teal of the board.
 
 ### Fixed
 
@@ -57,3 +63,10 @@ fragments in `changelog.d/`.
 
 - **Play has room on the title screen.** The ring that shows Play is focused no longer runs into the Leaderboard and Settings buttons below it.
 
+- **Reduced motion stills the title screen.** With reduced motion on, the game that plays itself on the title screen is now a still picture, as the rest of the game already had no shake and no bobbing food.
+
+- **The game over panel no longer touches the button under it.** With the phone on its side on an Apple device, the panel in Japanese and Chinese grew until it met the Save score or Play again button.
+
+- **Smoother at the end of a game.** The save and Game Center no longer share a frame with the crash, the phone's motor is made ready when a game starts, and boards on screens you cannot see are no longer drawn, which saves some battery.
+
+- **The profiler can be reached after the game was in the background.** iOS closes the profiler's port when it suspends the game. The game now opens it again when you come back, so Tracy connects without a restart.

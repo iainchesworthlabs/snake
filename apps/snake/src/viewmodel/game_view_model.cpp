@@ -4,6 +4,7 @@
 #include "input/qt_keys.hpp"
 #include "snake/input/action.hpp"
 #include "snake/input/key_map.hpp"
+#include "snake/profiling/zones.hpp"
 #include "snake/sim/autoplayer.hpp"
 #include "snake/sim/mode.hpp"
 #include "snake/sim/scoring.hpp"
@@ -269,6 +270,7 @@ void GameViewModel::advance(double seconds)
     {
         return;
     }
+    SNAKE_PROFILE_ZONE("model: advance");
     constexpr double MAX_US = std::numeric_limits<std::uint32_t>::max();
     m_Pacer.add(static_cast<std::uint32_t>(std::llround(std::min(seconds * 1.0e6, MAX_US))));
 
@@ -286,6 +288,7 @@ void GameViewModel::advance(double seconds)
         const auto event = event_of(outcome);
         if (event)
         {
+            SNAKE_PROFILE_ZONE("model: event");
             emit tickEvent(*event);
         }
         ticked = true;
@@ -309,6 +312,7 @@ bool GameViewModel::turn(sim::Direction direction)
 
 bool GameViewModel::handleKey(int qtKey, bool autoRepeat)
 {
+    SNAKE_PROFILE_ZONE("input: key");
     const auto key = key_from_qt(qtKey);
     if (!key)
     {
@@ -371,8 +375,11 @@ void GameViewModel::perform(input::Action action)
 
 void GameViewModel::publish(sim::GameState state_before, std::uint32_t score_before, bool board_changed)
 {
+    SNAKE_PROFILE_ZONE("model: publish");
     if (m_Session.state() != state_before)
     {
+        // The end of a game, a pause and a start: everything that follows the state runs in here.
+        SNAKE_PROFILE_ZONE("model: state changed");
         emit stateChanged();
     }
     if (m_Session.simulation().score() != score_before)

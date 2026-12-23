@@ -2,6 +2,7 @@
 #include "viewmodel/orientation_director.hpp"
 
 #include "device/device.hpp"
+#include "snake/profiling/zones.hpp"
 #include "viewmodel/game_view_model.hpp"
 
 #include <utility>
@@ -64,6 +65,7 @@ void OrientationDirector::update()
     m_Locked = wanted;
     if (m_Lock)
     {
+        SNAKE_PROFILE_ZONE("screen: hold orientation");
         m_Lock(wanted);
     }
     emit lockedChanged();

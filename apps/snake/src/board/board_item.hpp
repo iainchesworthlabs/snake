@@ -17,8 +17,8 @@ namespace snake::ui
 
 /// Draws the board of a GameViewModel in the Toybox Pixel style: the framed checkerboard, the striped snake with its
 /// head, eyes and tongue, the food and the bonus item. board_scene works out the rectangles and this item hands them
-/// to the scene graph. The board redraws when the view-model says it changed, and it holds no rules and no state of
-/// its own beyond how far the food is raised.
+/// to the scene graph. The board redraws when the view-model says it changed, unless it is hidden: then it waits until
+/// it is shown. It holds no rules and no state of its own beyond how far the food is raised.
 class BoardItem : public QQuickItem
 {
     Q_OBJECT
@@ -61,8 +61,12 @@ signals:
 
 protected:
     QSGNode* updatePaintNode(QSGNode* old_node, UpdatePaintNodeData* data) override;
+    void itemChange(ItemChange change, const ItemChangeData& value) override;
 
 private:
+    /// Asks for the board to be drawn again, if it shows. The scene graph calls updatePaintNode for a hidden item too.
+    void redraw();
+
     QPointer<GameViewModel> m_Game;
     QPointer<EffectsModel> m_Effects;
     qreal m_FoodLift = 0.0;

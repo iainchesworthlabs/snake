@@ -247,6 +247,7 @@ TEST_CASE("A sensor that reads in the device's own axes steers the same after th
 class CountingHaptics final : public snake::ui::device::Haptics
 {
 public:
+    void prepare() override {}
     void tap() override
     {
         ++taps;

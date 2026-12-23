@@ -2,18 +2,20 @@
 
 This page records how the original Snake code (the private repository
 [iainchesworth/snake.old](https://github.com/iainchesworth/snake.old), written in 2017) became this project. It
-is written for developers who want to know where each old file went and what changed.
+is written for developers who want to know where each old file went and what changed. It describes the port as it was in
+October 2026, before the game was built on it; for the project as it is now see [Architecture](architecture.md) and the
+[roadmap](roadmap.md).
 
 ## What the old project was
 
 A Visual Studio 2017 solution of 15 source files (442 lines) with no tests and no resources. It
 set up a logger, a frame timer and a GLFW window description, then ran a 60 frames per second loop that printed
 `Frame N`. The code did not compile as it stood, and no window was ever created, because nothing called the
-function that creates it. The game was never implemented, and it is not implemented here either.
+function that creates it. The game was never implemented, and the port did not add it.
 
-## What this project is
+## What the port was
 
-The same level of function on a current base: a Qt window opens, a 60 Hz game tick runs, and the structure is
+The same level of function on a current base: a Qt window opened, a 60 Hz game tick ran, and the structure was
 ready for game logic. It builds with CMake presets on Linux, macOS and Windows, with C++23, vcpkg for
 dependencies and Qt 6 from the shared kit (`ICL_QT_ROOT`) or aqtinstall in CI.
 

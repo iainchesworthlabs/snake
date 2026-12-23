@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-find_package(Qt6 6.8 REQUIRED COMPONENTS Quick LinguistTools)
+# GuiPrivate: QRhi, for the GPU time of a frame (src/profiling/frame_profiler.cpp).
+find_package(Qt6 6.8 REQUIRED COMPONENTS GuiPrivate Network Quick LinguistTools)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # The bundled fonts. The files are compiled into the executable as resources. They are TrueType, not WOFF2, which only
@@ -74,6 +75,7 @@ set(SNAKE_QML_FILES
     qml/ArrowButton.qml
     qml/ConfirmDialog.qml
     qml/DashedFrame.qml
+    qml/DeveloperScreen.qml
     qml/DPad.qml
     qml/JoystickPad.qml
     qml/KeyHints.qml
@@ -125,6 +127,7 @@ add_library(snake::miniaudio ALIAS snake_miniaudio)
 set(SNAKE_UI_SOURCES
     src/device/accelerometer.cpp
     src/device/accelerometer.hpp
+    src/device/build_channel.hpp
     src/device/device.hpp
     src/device/game_center.cpp
     src/device/game_center.hpp
@@ -152,6 +155,8 @@ set(SNAKE_UI_SOURCES
     src/platform/motion_preference.hpp
     src/platform/save_file.cpp
     src/platform/save_file.hpp
+    src/platform/network_addresses.cpp
+    src/platform/network_addresses.hpp
     src/platform/touch_screen.cpp
     src/platform/touch_screen.hpp
     src/theme/theme.cpp
@@ -159,6 +164,8 @@ set(SNAKE_UI_SOURCES
     src/theme/tokens.hpp
     src/viewmodel/achievement_list_model.cpp
     src/viewmodel/achievement_list_model.hpp
+    src/viewmodel/developer_model.cpp
+    src/viewmodel/developer_model.hpp
     src/viewmodel/effects_model.cpp
     src/viewmodel/effects_model.hpp
     src/viewmodel/game_view_model.cpp
@@ -239,18 +246,42 @@ function(snake_add_ui_module target)
         target_link_libraries(${target} PRIVATE "$<LINK_LIBRARY:FRAMEWORK,GameKit>")
     endif()
     target_link_libraries(${target}
-        PRIVATE snake::audio snake::core snake::input snake::miniaudio snake::profile snake::sim Qt6::Quick icl::warnings icl::hardening icl::coverage)
+        PRIVATE snake::audio snake::core snake::input snake::miniaudio snake::profile snake::profiling snake::sim Qt6::Network Qt6::Quick icl::warnings icl::hardening icl::coverage)
     # qmlcachegen, rcc and moc write C++ files that the strict warning set rejects with some compilers.
     icl_relax_generated_warnings(${target})
 endfunction()
 
-qt_add_executable(snake_app src/main.cpp)
+# What a sanitizer must be told about the libraries a Qt program runs on. It is compiled into the program because
+# catch_discover_tests gives a test only the first variable of an ENVIRONMENT list.
+function(snake_add_sanitizer_defaults target)
+    if(ICL_SANITIZERS MATCHES "address|thread")
+        target_sources(${target} PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/tests/sanitizer_defaults.cpp")
+        target_compile_definitions(${target} PRIVATE
+            SNAKE_TSAN_SUPPRESSIONS="${PROJECT_SOURCE_DIR}/tools/sanitizers/tsan.supp")
+    endif()
+endfunction()
+
+# A build that takes the App Store pictures can be started on one of the screens they show. No other build has that code.
+if(SNAKE_STORE_SCENES)
+    set(snake_store_scene_source src/scene/store_scene.cpp)
+else()
+    set(snake_store_scene_source src/scene/store_scene_none.cpp)
+endif()
+qt_add_executable(snake_app
+    src/main.cpp
+    src/profiling/frame_profiler.cpp
+    src/profiling/frame_profiler.hpp
+    src/scene/store_scene.hpp
+    ${snake_store_scene_source})
+# 0 or 1, read as a value (main.cpp), never by #if.
+target_compile_definitions(snake_app PRIVATE SNAKE_DEBUG_BUILD=$<CONFIG:Debug>)
 # The executable is named snake while the target is snake_app, so the QML module and the target stay distinct. (Not on
 # Android, where the name of the library is the target's: androiddeployqt and the manifest go by it.)
 if(NOT ANDROID)
     set_target_properties(snake_app PROPERTIES OUTPUT_NAME snake)
 endif()
 snake_add_ui_module(snake_app)
+snake_add_sanitizer_defaults(snake_app)
 
 # Translations: the source language and the others of docs/i18n.md. `cmake --build <dir> --target
 # update_translations` refreshes the .ts files from the sources. docs/i18n.md records where each translation came from.
@@ -260,7 +291,14 @@ qt_add_translations(snake_app
              translations/snake_he.ts translations/snake_yi.ts
     LUPDATE_OPTIONS -locations none -no-obsolete)
 
-target_link_libraries(snake_app PRIVATE snake::core)
+target_link_libraries(snake_app PRIVATE snake::core Qt6::GuiPrivate)
+
+# The notices take the packages from the manifest's dependencies, and Tracy is in a feature of it (`profiling`), so a build
+# that has Tracy names the packages it ships itself. Keep the list the same as vcpkg.json, less catch2.
+set(SNAKE_NOTICE_PACKAGES "")
+if(ICL_ENABLE_TRACY)
+    set(SNAKE_NOTICE_PACKAGES miniaudio sdl3 tracy)
+endif()
 
 if(ANDROID OR IOS)
     # A phone or a tablet: no installer. The package is androiddeployqt's or Xcode's, from the target's properties
@@ -270,6 +308,7 @@ if(ANDROID OR IOS)
         OUTPUT "${SNAKE_NOTICES_FILE}"
         NAME "${SNAKE_DISPLAY_NAME}"
         QT_VERSION "${Qt6_VERSION}"
+        PACKAGES ${SNAKE_NOTICE_PACKAGES}
         EXCLUDE catch2 sdl3)
     snake_configure_mobile_app(snake_app)
 else()
@@ -280,6 +319,7 @@ else()
     icl_install_qt_app(snake_app
         BUNDLE_IDENTIFIER com.iainchesworthlabs.snake
         DISPLAY_NAME Snake
+        NOTICE_PACKAGES ${SNAKE_NOTICE_PACKAGES}
         NOTICE_EXCLUDE catch2)
     # The font's licence asks for its copyright notice and text to travel with the font.
     if(APPLE)
@@ -295,16 +335,19 @@ if(SNAKE_BUILD_TESTS)
     find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
     set(snake_ui_test_environment
         QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QSG_RENDER_LOOP=basic)
-    if(ICL_SANITIZERS MATCHES "thread")
-        # The prebuilt Qt libraries are not instrumented; see the file for the reason.
-        list(APPEND snake_ui_test_environment
-            "TSAN_OPTIONS=suppressions=${PROJECT_SOURCE_DIR}/tools/sanitizers/tsan.supp")
+
+    # With MSVC's AddressSanitizer the screens draw about twenty times slower, and a test that goes through every
+    # language takes minutes.
+    set(snake_ui_test_timeout 120)
+    if(MSVC AND ICL_SANITIZERS MATCHES "address")
+        set(snake_ui_test_timeout 600)
     endif()
 
     # The screens, run for real: the application's QML module is built into a second executable with the tests, which
     # load Main.qml in an off-screen window and press the keys and buttons.
     qt_add_executable(snake_ui_tests tests/test_screens.cpp tests/test_screens_main.cpp)
     snake_add_ui_module(snake_ui_tests OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/ui_tests/SnakeApp")
+    snake_add_sanitizer_defaults(snake_ui_tests)
     # The language tests load the compiled catalogues that the application is built with.
     target_compile_definitions(snake_ui_tests PRIVATE SNAKE_QM_DIR="${CMAKE_CURRENT_BINARY_DIR}")
     add_dependencies(snake_ui_tests release_translations)
@@ -312,7 +355,7 @@ if(SNAKE_BUILD_TESTS)
     catch_discover_tests(snake_ui_tests
         PROPERTIES
             LABELS ui
-            TIMEOUT 120
+            TIMEOUT ${snake_ui_test_timeout}
             ENVIRONMENT "${snake_ui_test_environment}")
 
     # Starts the real application without a display, waits for the first frame and exits.

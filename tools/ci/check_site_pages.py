@@ -231,7 +231,7 @@ def check_site(site: Path, root: Path) -> list[str]:
             if parts.fragment and target.suffix == ".html":
                 other = pages.get(target) or parse(target)
                 if unquote(parts.fragment) not in other.ids:
-                    problems.append(f"{where}: {value}: no anchor #{parts.fragment} in {target.relative_to(site).as_posix()}")
+                    problems.append(f"{where}: {value}: no anchor #{parts.fragment} in {target.relative_to(site.resolve()).as_posix()}")
     for name in ("theme.css", "assets/snake.css", "assets/icl.css"):
         css = site / name
         if css.is_file():

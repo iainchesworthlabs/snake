@@ -7,6 +7,7 @@
 #include "snake/input/sample_source.hpp"
 #include "snake/input/swipe_recogniser.hpp"
 #include "snake/input/tilt_processor.hpp"
+#include "snake/profiling/zones.hpp"
 #include "snake/sim/direction.hpp"
 #include "snake/sim/simulation.hpp"
 #include "viewmodel/game_view_model.hpp"
@@ -287,6 +288,7 @@ void InputController::resume()
 
 void InputController::finish_calibration()
 {
+    SNAKE_PROFILE_ZONE("input: finish calibration");
     m_Tilt.calibrate();
     m_Calibrating = false;
     m_CalibrationProgress = 1.0;
@@ -317,6 +319,7 @@ void InputController::cancel_calibration()
 
 void InputController::update(double seconds)
 {
+    SNAKE_PROFILE_ZONE("input: update");
     if (controls() == Scheme::Joystick)
     {
         // A thumb that is held still still steers: the heading it is read against changes with each turn.
@@ -383,6 +386,7 @@ void InputController::touchMoved(int pointer, double x, double y)
     {
         return;
     }
+    SNAKE_PROFILE_ZONE("input: swipe");
     if (const auto direction = m_Swipe.move(pointer, {static_cast<float>(x), static_cast<float>(y)}))
     {
         static_cast<void>(m_Game->turn(*direction));
@@ -405,6 +409,7 @@ void InputController::joystickMoved(double right, double up)
     {
         return;
     }
+    SNAKE_PROFILE_ZONE("input: joystick");
     m_Stick.hold(static_cast<float>(right), static_cast<float>(up));
     steer_by_joystick();
 }

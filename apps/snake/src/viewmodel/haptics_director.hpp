@@ -35,6 +35,7 @@ signals:
     void gameChanged();
 
 private:
+    void on_state_changed();
     void on_tick_event(GameViewModel::Event event);
 
     device::Haptics* m_Haptics = nullptr;

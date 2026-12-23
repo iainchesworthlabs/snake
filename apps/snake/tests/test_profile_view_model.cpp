@@ -33,8 +33,8 @@
 #include <cstdint>
 #include <utility>
 
-using snake::sim::Mode;
 using snake::profile::Achievement;
+using snake::sim::Mode;
 using snake::test::full_tally;
 using snake::test::Played;
 using snake::test::tally_of;
@@ -577,8 +577,9 @@ TEST_CASE("Unlocks, names and scores come back from the save file", "[profile][s
         profile.setSaveFile(path);
         CHECK(changed.count() == 1);
 
-        // A game that opens a mode is written at once, before any name is typed.
+        // A game that opens a mode is written without waiting for a name, a moment after it ends.
         profile.record_game(Mode::CLASSIC, 2100);
+        REQUIRE(changed.wait(5000));
         CHECK(QFile::exists(path));
         save_as(profile, "MAYA");
         profile.record_game(Mode::EASY, 40);
@@ -684,6 +685,46 @@ TEST_CASE("A save that cannot be written does not stop the game", "[profile][sav
     save_as(profile, "A");
     CHECK(profile.data().leaderboards.of(Mode::EASY).size() == 1);
     CHECK_FALSE(QFile::exists(folder.filePath("blocker/save.snk")));
+}
+
+TEST_CASE("The end of a game is written a moment later, not in the frame that ends it", "[profile][save]")
+{
+    const QTemporaryDir folder;
+    const QString path = folder.filePath("save.snk");
+    ProfileViewModel profile;
+    profile.setSaveFile(path);
+    QSignalSpy written(&profile, &ProfileViewModel::saveFileChanged);
+    profile.record_game(Mode::CLASSIC, 2100);
+    CHECK(written.count() == 0);
+    CHECK_FALSE(QFile::exists(path));
+
+    CHECK(written.wait(5000));
+    CHECK(written.count() == 1);
+    CHECK(QFile::exists(path));
+}
+
+TEST_CASE("What a game left to write is written when the program closes or another file is chosen", "[profile][save]")
+{
+    const QTemporaryDir folder;
+    const QString path = folder.filePath("save.snk");
+    {
+        ProfileViewModel profile;
+        profile.setSaveFile(path);
+        profile.record_game(Mode::CLASSIC, 2100);
+        SECTION("the program closes")
+        {
+            CHECK_FALSE(QFile::exists(path));
+        }
+        SECTION("another file is chosen")
+        {
+            profile.setSaveFile(folder.filePath("other.snk"));
+            CHECK(QFile::exists(path));
+            CHECK_FALSE(QFile::exists(folder.filePath("other.snk")));
+        }
+    }
+    ProfileViewModel again;
+    again.setSaveFile(path);
+    CHECK(again.data().unlocks.has(snake::profile::Unlockable::PORTALS));
 }
 
 TEST_CASE("Choosing another file drops the score that waited for a name", "[profile][save]")
@@ -1228,7 +1269,6 @@ TEST_CASE("A full tally earns every achievement a game can in one go", "[achieve
     profile.record_game(Mode::EASY, 100);
     save_as(profile, "MUM");
     profile.record_game(Mode::EASY, 3000, full_tally());
-    CHECK(profile.achievedNow() ==
-          QStringList{"Through the wall", "Bonus item", "Top combo", "New best", "Top speed", "Through a portal",
-                      "Shed in time"});
+    CHECK(profile.achievedNow() == QStringList{"Through the wall", "Bonus item", "Top combo", "New best", "Top speed",
+                                               "Through a portal", "Shed in time"});
 }

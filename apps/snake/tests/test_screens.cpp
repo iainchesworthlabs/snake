@@ -11,6 +11,7 @@
 #include "snake/audio/tunes.hpp"
 #include "snake/input/sample_source.hpp"
 #include "snake/profile/achievements.hpp"
+#include "snake/profiling/control.hpp"
 #include "snake/sim/autoplayer.hpp"
 #include "snake/sim/mode.hpp"
 #include "snake/source_info.hpp"
@@ -49,8 +50,8 @@
 #include <Qt>
 #include <algorithm>
 #include <array>
-#include <cstdlib>
 #include <cstdint>
+#include <cstdlib>
 #include <memory>
 #include <optional>
 #include <string>
@@ -94,8 +95,10 @@ public:
         snake::ui::device::set_accelerometer_factory([] { return std::make_unique<SilentAccelerometer>(); });
         snake::ui::device::set_gamepad_factory([this]
                                                { return std::make_unique<snake::test::ScriptedGamepad>(&m_Pad); });
+        // The tests move the game on by hand. Left to the frames too, it would also move on by however long the machine
+        // takes between two lines of a test, which on a slow one is whole ticks.
         m_Root.reset(component.createWithInitialProperties(
-            {{"windowWidth", width}, {"windowHeight", height}, {"touchDevice", touch_device}}));
+            {{"windowWidth", width}, {"windowHeight", height}, {"touchDevice", touch_device}, {"gameHeld", true}}));
         snake::ui::device::set_accelerometer_factory({});
         snake::ui::device::set_gamepad_factory({});
         m_Window = qobject_cast<QQuickWindow*>(m_Root.get());
@@ -1502,8 +1505,13 @@ TEST_CASE("The food bobs unless reduced motion is on", "[screens][settings]")
     {
         App app;
         app.start_classic();
-        QTest::qWait(300);
-        CHECK(app.item("board")->property("foodLift").toDouble() > 0.0);
+        // The food goes up and down, so one look can find it at the bottom: look until it is up.
+        const auto lift = [&app] { return app.item("board")->property("foodLift").toDouble(); };
+        for (int i = 0; i < 300 && lift() <= 0.0; ++i)
+        {
+            QTest::qWait(10);
+        }
+        CHECK(lift() > 0.0);
     }
     {
         App app;
@@ -1562,6 +1570,46 @@ TEST_CASE("About shows the version, the licence, the source and the revision", "
     CHECK(app.shows("aboutLanguage"));
     CHECK(app.shows("aboutSaveStatus"));
     CHECK(app.text_of("aboutSaveStatus").startsWith("Saves: "));
+}
+
+TEST_CASE("The Developer screen is on About in a TestFlight build and after five taps in the others",
+          "[screens][developer]")
+{
+    App app;
+    app.click("settingsButton");
+    app.click("aboutButton");
+    CHECK_FALSE(app.shows("developerButton"));
+    app.window().setProperty("buildChannel", "app_store");
+    CHECK_FALSE(app.shows("developerButton"));
+    app.window().setProperty("buildChannel", "testflight");
+    CHECK(app.shows("developerButton"));
+
+    app.window().setProperty("buildChannel", "app_store");
+    for (int tap = 0; tap < 5; ++tap)
+    {
+        CHECK_FALSE(app.shows("developerButton"));
+        QTest::mouseClick(&app.window(), Qt::LeftButton, Qt::NoModifier, app.centre_of(app.item("aboutVersion")));
+    }
+    REQUIRE(app.shows("developerButton"));
+    static_cast<void>(app.render());
+    app.click("developerButton");
+    CHECK(app.shows("developerScreen"));
+    CHECK_FALSE(app.shows("aboutScreen"));
+    // A build with Tracy has the switches and one without says so. Nothing was started, whatever the build.
+    CHECK(app.shows("profilingToggle") == snake::profiling::available());
+    CHECK(app.shows("launchWaitToggle") == snake::profiling::available());
+    CHECK(app.shows("noProfiler") != snake::profiling::available());
+    CHECK(app.focus_name() == (snake::profiling::available() ? "profilingToggle" : "developerBackButton"));
+    CHECK(app.text_of("profilingStatus").startsWith("Off."));
+    CHECK_FALSE(app.shows("profilerAddresses"));
+    CHECK_FALSE(app.item("profilingToggle")->property("checked").toBool());
+    CHECK_FALSE(snake::profiling::started());
+
+    app.press(Qt::Key_Escape);
+    CHECK(app.shows("aboutScreen"));
+    app.click("developerButton");
+    app.click("developerBackButton");
+    CHECK(app.shows("aboutScreen"));
 }
 
 TEST_CASE("About shows a commit as seven characters and a tag as it is", "[screens][about]")
@@ -1752,8 +1800,8 @@ TEST_CASE("The burst of a food is drawn on the board and goes", "[screens][effec
     const QImage before = app.render();
     const int leaf_before = count_pixels(before, rgb_of(tokens::LEAF));
     // The game runs on while the test waits for each picture, and the board draws the snake between its cells, so the
-    // edge of the snake can put a pixel or two more or less of leaf green into one picture than into the other. The burst
-    // is a dozen pixels or so, well clear of that.
+    // edge of the snake can put a pixel or two more or less of leaf green into one picture than into the other. The
+    // burst is a dozen pixels or so, well clear of that.
     constexpr int DRAWING_NOISE = 2;
 
     emit app.game().tickEvent(GameViewModel::Event::Ate);
@@ -1893,6 +1941,27 @@ TEST_CASE("The demo stops when the title goes", "[screens][attract]")
     const auto ticks = app.demo().session().simulation().ticks();
     QTest::qWait(400);
     CHECK(app.demo().session().simulation().ticks() == ticks);
+}
+
+TEST_CASE("The demo is a still picture with reduced motion", "[screens][attract]")
+{
+    App app;
+    app.profile().setReducedMotion(true);
+    QTest::qWait(50);
+    const auto ticks = app.demo().session().simulation().ticks();
+    QQuickItem* board = app.item("demoBoard");
+    const qreal place = board->y();
+    QTest::qWait(400);
+    CHECK(app.demo().session().simulation().ticks() == ticks);
+    CHECK(board->y() == place);
+
+    // It goes on when the switch is turned off again.
+    app.profile().setReducedMotion(false);
+    for (int i = 0; i < 100 && app.demo().session().simulation().ticks() == ticks; ++i)
+    {
+        QTest::qWait(20);
+    }
+    CHECK(app.demo().session().simulation().ticks() > ticks);
 }
 
 TEST_CASE("The demo does not use the seeds of the real game", "[screens][attract]")
@@ -2045,6 +2114,44 @@ void fill_the_profile(App& app)
 }
 
 } // namespace
+
+TEST_CASE("About with the Developer button, and the Developer screen, fit upright and lying down",
+          "[screens][developer]")
+{
+    for (const auto& [width, height] : {std::pair{PAGE_WIDTH, PAGE_HEIGHT}, std::pair{852, 393}})
+    {
+        INFO(width << " by " << height);
+        for (const char* code : TESTED_LANGUAGES)
+        {
+            INFO("language " << code);
+            const InLanguage language(code);
+            App app(true, width, height);
+            app.window().setProperty("buildChannel", "testflight");
+            app.click("settingsButton");
+            app.click("aboutButton");
+            for (int tap = 0; tap < 5; ++tap)
+            {
+                QTest::mouseClick(&app.window(), Qt::LeftButton, Qt::NoModifier,
+                                  app.centre_of(app.item("aboutVersion")));
+            }
+            check_fit(app, "about");
+            app.click("developerButton");
+            check_fit(app, "developer");
+        }
+    }
+}
+
+TEST_CASE("The profiler's timeline hears which screen shows", "[screens][developer]")
+{
+    App app;
+    const auto* developer = app.window().findChild<QObject*>("developer");
+    REQUIRE(developer != nullptr);
+    CHECK(developer->property("screen") == "title");
+    app.click("settingsButton");
+    CHECK(developer->property("screen") == "settings");
+    app.click("aboutButton");
+    CHECK(developer->property("screen") == "about");
+}
 
 TEST_CASE("The title, the settings and the leaderboard fit in every language", "[screens][languages]")
 {
@@ -2385,8 +2492,10 @@ constexpr int LANDSCAPE_HEIGHT = 393;
 
 QRectF scene_rect(App& app, const char* name)
 {
-    // The layouts place their items when the window is next polished.
+    // The layouts place their items when the window is next polished. Grabbing a frame polishes it now: after only a
+    // wait, a slow first frame (macOS, while it reads its fonts) is measured before the layout has changed.
     QTest::qWait(20);
+    app.window().grabWindow();
     const QQuickItem* item = app.item(name);
     return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
 }
@@ -3068,9 +3177,10 @@ TEST_CASE("The Shed button is there only in Hot potato, and wakes when there is 
     CHECK_FALSE(app.item("shedButton")->isEnabled());
     CHECK(app.item("fuseTrack")->opacity() < 1.0);
 
-    // The computer player plays until a bomb is swallowed, one tick for each step, and begins again when a game ends.
-    bool found = false;
-    for (int tick = 0; tick < 20000 && !found; ++tick)
+    // The computer player plays until a swallowed bomb has moved far enough from the head to be shed, one tick for each
+    // step, and begins again when a game ends. It steers every step: each game is a random one, and a step left to run
+    // straight on can hit a wall.
+    for (int tick = 0; tick < 20000 && !app.game().canShed(); ++tick)
     {
         if (app.game().state() != State::Running)
         {
@@ -3078,25 +3188,14 @@ TEST_CASE("The Shed button is there only in Hot potato, and wakes when there is 
         }
         static_cast<void>(app.game().turn(snake::sim::autoplay(app.game().session().simulation())));
         app.game().advance((app.game().session().tick_interval_ms() + 1) / 1000.0);
-        found = app.game().hasBomb();
     }
-    REQUIRE(found);
-    app.game().advance((app.game().session().tick_interval_ms() + 1) / 1000.0);
     REQUIRE(app.game().canShed());
-    // The steps above took real time that no frame has seen. The first frame would tell the game about all of it at once,
-    // and on a slow machine that is enough ticks to end the game. Pausing stops the frames, and resuming starts them again
-    // from now.
-    app.game().pause();
-    app.game().resume();
-    REQUIRE(app.game().canShed());
-    QTest::qWait(20);
     CHECK(app.item("shedButton")->isEnabled());
     CHECK(app.item("fuseTrack")->opacity() == Catch::Approx(1.0));
     CHECK(app.item("fuseBar")->width() < app.item("fuseTrack")->width());
 
     app.click("shedButton");
     CHECK_FALSE(app.game().hasBomb());
-    QTest::qWait(20);
     CHECK_FALSE(app.item("shedButton")->isEnabled());
 }
 

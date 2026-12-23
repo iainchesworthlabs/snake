@@ -15,12 +15,14 @@ add_executable(snake_viewmodel_tests
     test_game_view_model.cpp
     test_profile_view_model.cpp
     test_qt_keys.cpp
+    test_developer_model.cpp
     test_effects_model.cpp
     test_game_center.cpp
     test_gamepad_controller.cpp
     test_haptics.cpp
     test_language_choice.cpp
     test_input_controller.cpp
+    test_network_addresses.cpp
     test_orientation_director.cpp
     test_save_file.cpp
     test_sound_director.cpp
@@ -32,6 +34,8 @@ add_executable(snake_viewmodel_tests
     ../src/platform/save_file.hpp
     ../src/platform/sound_sink.cpp
     ../src/platform/sound_sink.hpp
+    ../src/platform/network_addresses.cpp
+    ../src/platform/network_addresses.hpp
     ../src/platform/touch_screen.cpp
     ../src/platform/touch_screen.hpp
     ../src/board/effects.cpp
@@ -46,6 +50,8 @@ add_executable(snake_viewmodel_tests
     ../src/device/haptics.hpp
     ../src/viewmodel/achievement_list_model.cpp
     ../src/viewmodel/achievement_list_model.hpp
+    ../src/viewmodel/developer_model.cpp
+    ../src/viewmodel/developer_model.hpp
     ../src/viewmodel/effects_model.cpp
     ../src/viewmodel/effects_model.hpp
     ../src/viewmodel/game_view_model.cpp
@@ -71,6 +77,7 @@ add_executable(snake_viewmodel_tests
     ../src/viewmodel/ui_events.cpp
     ../src/viewmodel/ui_events.hpp)
 set_target_properties(snake_viewmodel_tests PROPERTIES AUTOMOC ON)
+snake_add_sanitizer_defaults(snake_viewmodel_tests)
 # The device's own accelerometer and motor, for the operating system this is built for.
 icl_platform_sources(snake_viewmodel_tests DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src/device")
 # A computer's gamepads come from SDL, which the test of them drives with a virtual one.
@@ -86,7 +93,7 @@ target_include_directories(snake_viewmodel_tests PRIVATE ../src)
 target_compile_definitions(snake_viewmodel_tests PRIVATE
     SNAKE_GAME_CENTER_COMPONENTS="${PROJECT_SOURCE_DIR}/apps/snake/packaging/ios/game-center/components.json")
 target_link_libraries(snake_viewmodel_tests
-    PRIVATE snake::audio snake::input snake::profile snake::sim SDL3::SDL3 Qt6::Gui Qt6::Qml Qt6::Test Catch2::Catch2 icl::warnings icl::coverage)
+    PRIVATE snake::audio snake::input snake::profile snake::profiling snake::sim SDL3::SDL3 Qt6::Gui Qt6::Network Qt6::Qml Qt6::Test Catch2::Catch2 icl::warnings icl::coverage)
 icl_relax_generated_warnings(snake_viewmodel_tests)
 catch_discover_tests(snake_viewmodel_tests
     PROPERTIES
@@ -110,9 +117,10 @@ add_executable(snake_board_tests
     ../src/viewmodel/game_view_model.cpp
     ../src/viewmodel/game_view_model.hpp)
 set_target_properties(snake_board_tests PROPERTIES AUTOMOC ON)
+snake_add_sanitizer_defaults(snake_board_tests)
 target_include_directories(snake_board_tests PRIVATE ../src)
 target_link_libraries(snake_board_tests
-    PRIVATE snake::input snake::sim Qt6::Quick Catch2::Catch2 icl::warnings icl::coverage)
+    PRIVATE snake::input snake::profiling snake::sim Qt6::Quick Catch2::Catch2 icl::warnings icl::coverage)
 icl_relax_generated_warnings(snake_board_tests)
 catch_discover_tests(snake_board_tests
     PROPERTIES
@@ -128,6 +136,7 @@ add_executable(snake_theme_tests
     ../src/theme/theme.hpp
     ../src/theme/tokens.hpp)
 set_target_properties(snake_theme_tests PROPERTIES AUTOMOC ON)
+snake_add_sanitizer_defaults(snake_theme_tests)
 snake_add_font_resources(snake_theme_tests)
 target_include_directories(snake_theme_tests PRIVATE ../src)
 target_compile_definitions(snake_theme_tests PRIVATE
@@ -166,7 +175,7 @@ add_executable(snake_audio_output_tests
 set_target_properties(snake_audio_output_tests PROPERTIES AUTOMOC OFF)
 target_include_directories(snake_audio_output_tests PRIVATE ../src)
 target_link_libraries(snake_audio_output_tests
-    PRIVATE snake::audio snake::miniaudio Qt6::Core Catch2::Catch2WithMain icl::warnings icl::coverage)
+    PRIVATE snake::audio snake::miniaudio snake::profiling Qt6::Core Catch2::Catch2WithMain icl::warnings icl::coverage)
 catch_discover_tests(snake_audio_output_tests
     PROPERTIES
         LABELS unit

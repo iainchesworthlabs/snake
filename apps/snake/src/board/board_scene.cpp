@@ -34,6 +34,7 @@ constexpr int HEAD_RADIUS = 10;
 constexpr int BEVEL = 5;
 constexpr int FOOD_INSET = 4;
 constexpr int FOOD_SIZE = 24;
+constexpr int FOOD_RIM = 2;
 constexpr int BOB = 5;
 
 constexpr double BEVEL_ALPHA = 0.28;
@@ -173,12 +174,20 @@ QPoint cell_corner(const Layout& layout, sim::Cell at)
 }
 
 /// A blueberry-like piece of food at the top left of its cell: a disc, a highlight and a leaf. `rise` is in pixels.
-void add_food(std::vector<Shape>& out, const Layout& layout, QPoint at, int rise, std::uint32_t body_rgb)
+/// `rim` puts a cream edge round it: the blueberry's blue is too close to the teal of the board to stand out without
+/// one.
+void add_food(std::vector<Shape>& out, const Layout& layout, QPoint at, int rise, std::uint32_t body_rgb, bool rim)
 {
     const int cell = layout.cell;
     const QPoint top_left(at.x(), at.y() - rise);
     const QRect box = to_pixels(top_left, cell, FOOD_INSET, FOOD_INSET, FOOD_SIZE, FOOD_SIZE);
     const QRgb body = opaque(body_rgb);
+    if (rim)
+    {
+        const QRect edge = to_pixels(top_left, cell, FOOD_INSET - FOOD_RIM, FOOD_INSET - FOOD_RIM,
+                                     FOOD_SIZE + (2 * FOOD_RIM), FOOD_SIZE + (2 * FOOD_RIM));
+        add_disc(out, edge, layout.pixel(), 0, opaque(tokens::SURFACE), opaque(tokens::SURFACE));
+    }
     add_disc(out, box, layout.pixel(), scaled(3, cell), body, blend(body, opaque(tokens::INK), FOOD_SHADE_ALPHA));
     out.push_back({to_pixels(top_left, cell, FOOD_INSET + 5, FOOD_INSET + 5, 6, 6), opaque(tokens::FOOD_HIGHLIGHT)});
 }
@@ -475,12 +484,12 @@ std::vector<Shape> game_shapes(const Layout& layout, const sim::Simulation& game
     if (!game.won())
     {
         const QPoint at = cell_corner(layout, game.food());
-        add_food(shapes, layout, at, rise, tokens::FOOD);
+        add_food(shapes, layout, at, rise, tokens::FOOD, true);
         add_leaf(shapes, layout, at, rise);
     }
     if (game.bonus())
     {
-        add_food(shapes, layout, cell_corner(layout, game.bonus()->cell), rise, tokens::MEDAL_GOLD);
+        add_food(shapes, layout, cell_corner(layout, game.bonus()->cell), rise, tokens::MEDAL_GOLD, false);
     }
     // The portals are under the snake, which can lie on one where it came out.
     if (game.portals())

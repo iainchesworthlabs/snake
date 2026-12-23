@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "viewmodel/effects_model.hpp"
 
+#include "snake/profiling/zones.hpp"
 #include "viewmodel/game_view_model.hpp"
 
 #include <cstddef>
@@ -50,6 +51,7 @@ void EffectsModel::setReducedMotion(bool reduced)
 
 void EffectsModel::on_tick_event(GameViewModel::Event event)
 {
+    SNAKE_PROFILE_ZONE("effects: event");
     const std::int64_t points = m_Game->points();
     const auto worth = static_cast<std::uint32_t>(points > m_LastPoints ? points - m_LastPoints : 0);
     m_LastPoints = points;
@@ -110,6 +112,7 @@ void EffectsModel::on_tick_event(GameViewModel::Event event)
 
 void EffectsModel::on_state_changed()
 {
+    SNAKE_PROFILE_ZONE("effects: state");
     // A game that begins from the title or from the end of another starts with a clean board. A pause and its resume
     // leave everything where it was.
     const bool fresh = m_Game->state() == GameViewModel::State::Running && m_Game->session().simulation().ticks() == 0;
@@ -131,6 +134,7 @@ void EffectsModel::skipDeath()
 
 void EffectsModel::advance(double seconds)
 {
+    SNAKE_PROFILE_ZONE("model: effects");
     m_Effects.advance(seconds);
     update_active();
     emit changed();

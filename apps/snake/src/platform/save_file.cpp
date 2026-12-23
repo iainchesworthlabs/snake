@@ -2,6 +2,7 @@
 #include "platform/save_file.hpp"
 
 #include "snake/profile/save_data.hpp"
+#include "snake/profiling/zones.hpp"
 
 #include <QByteArray>
 #include <QDir>
@@ -29,6 +30,7 @@ QString SaveFile::damaged_path() const
 
 std::expected<profile::SaveData, SaveFile::Error> SaveFile::load() const
 {
+    SNAKE_PROFILE_ZONE("save: load");
     QFile file(m_Path);
     if (!file.exists())
     {
@@ -65,6 +67,7 @@ std::expected<profile::SaveData, SaveFile::Error> SaveFile::load() const
 
 std::expected<void, SaveFile::Error> SaveFile::save(const profile::SaveData& data) const
 {
+    SNAKE_PROFILE_ZONE("save: write");
     std::array<std::uint8_t, profile::MAX_ENCODED_SAVE_SIZE> bytes{};
     // MAX_ENCODED_SAVE_SIZE is always enough, so the size is never 0.
     const std::size_t size = profile::encode_save(data, bytes);

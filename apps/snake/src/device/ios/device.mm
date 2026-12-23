@@ -6,6 +6,7 @@
 #include "device/haptics.hpp"
 #include "device/qt_accelerometer.hpp"
 #include "snake/input/sample_source.hpp"
+#include "snake/profiling/zones.hpp"
 
 #import <GameKit/GameKit.h>
 #import <UIKit/UIKit.h>
@@ -36,29 +37,30 @@ namespace
 {
 
 /// The taptic engine, through UIImpactFeedbackGenerator: a light impact for eating and a heavy one for a crash. A phone
-/// without the engine (an iPad) does nothing.
+/// without the engine (an iPad) does nothing. The generators are kept: the first impact of a new one can take half a
+/// frame while the engine starts.
 class IosHaptics final : public Haptics
 {
 public:
+    void prepare() override
+    {
+        [m_Light prepare];
+        [m_Heavy prepare];
+    }
+
     void tap() override
     {
-        impact(UIImpactFeedbackStyleLight);
+        [m_Light impactOccurred];
     }
 
     void thud() override
     {
-        impact(UIImpactFeedbackStyleHeavy);
+        [m_Heavy impactOccurred];
     }
 
 private:
-    static void impact(UIImpactFeedbackStyle style)
-    {
-        @autoreleasepool
-        {
-            UIImpactFeedbackGenerator* generator = [[UIImpactFeedbackGenerator alloc] initWithStyle:style];
-            [generator impactOccurred];
-        }
-    }
+    UIImpactFeedbackGenerator* m_Light = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+    UIImpactFeedbackGenerator* m_Heavy = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleHeavy];
 };
 
 /// The view controller in front, to put Game Center's screens on, or nil when there is no window yet.
@@ -109,6 +111,14 @@ NSString* to_string(std::string_view text)
     return [[NSString alloc] initWithBytes:text.data() length:text.size() encoding:NSUTF8StringEncoding];
 }
 
+/// Runs `work` on the main thread a quarter of a second from now. A game ends in one frame, which has enough to do
+/// without GameKit, and nobody waits for what is sent.
+void soon(dispatch_block_t work)
+{
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, static_cast<int64_t>(NSEC_PER_SEC / 4)), dispatch_get_main_queue(),
+                   work);
+}
+
 /// Game Center through GameKit: the player signs in when the game starts (Game Center asks, once, if nobody is signed
 /// in), scores go to the leaderboards that App Store Connect holds, and its own screen shows them.
 class IosGameCenter final : public GameCenter
@@ -143,13 +153,17 @@ public:
         {
             return;
         }
-        [GKLeaderboard submitScore:static_cast<NSInteger>(score)
-                           context:0
-                            player:GKLocalPlayer.localPlayer
-                    leaderboardIDs:@[ to_string(leaderboard_id) ]
-                 completionHandler:^(NSError* /*error*/){
-                     // A score that could not be sent is dropped: the leaderboard on the device has it.
-                 }];
+        NSString* const leaderboard = to_string(leaderboard_id);
+        soon(^{
+          SNAKE_PROFILE_ZONE("game center: send score");
+          [GKLeaderboard submitScore:static_cast<NSInteger>(score)
+                             context:0
+                              player:GKLocalPlayer.localPlayer
+                      leaderboardIDs:@[ leaderboard ]
+                   completionHandler:^(NSError* /*error*/){
+                       // A score that could not be sent is dropped: the leaderboard on the device has it.
+                   }];
+        });
     }
 
     void show_leaderboard(std::string_view leaderboard_id) override
@@ -174,16 +188,20 @@ public:
         {
             return;
         }
-        GKAchievement* achievement = [[GKAchievement alloc] initWithIdentifier:to_string(achievement_id)];
-        achievement.percentComplete = percent;
-        // Game Center's own banner says it, and only the first time: it does not repeat for an achievement that is
-        // already earned.
-        achievement.showsCompletionBanner = YES;
-        [GKAchievement reportAchievements:@[ achievement ]
-                    withCompletionHandler:^(NSError* /*error*/){
-                        // A report that could not be sent is dropped: the next start with a signed-in player sends
-                        // everything the device holds.
-                    }];
+        NSString* const identifier = to_string(achievement_id);
+        soon(^{
+          SNAKE_PROFILE_ZONE("game center: send achievement");
+          GKAchievement* achievement = [[GKAchievement alloc] initWithIdentifier:identifier];
+          achievement.percentComplete = percent;
+          // Game Center's own banner says it, and only the first time: it does not repeat for an achievement that is
+          // already earned.
+          achievement.showsCompletionBanner = YES;
+          [GKAchievement reportAchievements:@[ achievement ]
+                      withCompletionHandler:^(NSError* /*error*/){
+                          // A report that could not be sent is dropped: the next start with a signed-in player sends
+                          // everything the device holds.
+                      }];
+        });
     }
 
     void show_achievements() override
@@ -260,6 +278,20 @@ std::unique_ptr<GameCenter> make_game_center()
     return std::make_unique<IosGameCenter>();
 }
 
+BuildChannel build_channel()
+{
+    // The system gives a TestFlight install a sandbox receipt and an App Store install a production one. (A copy that
+    // Apple's reviewers install has a sandbox receipt too, so it counts as TestFlight.) appStoreReceiptURL is
+    // deprecated from iOS 18 in favour of StoreKit 2's AppTransaction, which can only be awaited from Swift; the answer
+    // is needed before the window is made, and the URL still gives it.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    NSURL* const receipt = NSBundle.mainBundle.appStoreReceiptURL;
+#pragma clang diagnostic pop
+    return [receipt.lastPathComponent isEqualToString:@"sandboxReceipt"] ? BuildChannel::TESTFLIGHT
+                                                                         : BuildChannel::APP_STORE;
+}
+
 void lock_orientation(bool locked)
 {
     // UIKit asks the application delegate (and the property list) which orientations are allowed, and Qt's delegate
@@ -272,8 +304,10 @@ void lock_orientation(bool locked)
         const Class delegate = [UIApplication.sharedApplication.delegate class];
         if (delegate != Nil)
         {
-            class_replaceMethod(delegate, @selector(application:supportedInterfaceOrientationsForWindow:),
-                                reinterpret_cast<IMP>(&supported_orientations), "Q@:@@");
+            // Through a plain function pointer: the compiler for the Simulator warns of the cast straight to IMP.
+            const auto method = reinterpret_cast<IMP>(reinterpret_cast<void (*)()>(&supported_orientations));
+            class_replaceMethod(delegate, @selector(application:supportedInterfaceOrientationsForWindow:), method,
+                                "Q@:@@");
             installed = true;
         }
     }

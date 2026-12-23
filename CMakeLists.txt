@@ -36,6 +36,7 @@ include(IclQtApp)
 
 option(SNAKE_BUILD_TESTS "Build the tests" ON)
 option(SNAKE_BUILD_GUI "Build the Qt application" ON)
+option(SNAKE_STORE_SCENES "Let the application start on a screen of the App Store pictures (never in a release)" OFF)
 
 if(SNAKE_BUILD_TESTS)
     include(CTest)
@@ -48,6 +49,7 @@ add_subdirectory(libs/sim)
 add_subdirectory(libs/audio)
 add_subdirectory(libs/input)
 add_subdirectory(libs/profile)
+add_subdirectory(libs/profiling)
 add_subdirectory(libs/raster)
 add_subdirectory(libs/core)
 

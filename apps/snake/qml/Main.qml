@@ -8,8 +8,14 @@ Window {
     required property int windowHeight
     // Where the profile is kept. Empty keeps it in memory only, as the tests do.
     property string saveFile
+    // Where this copy of the game came from ("debug", "testflight", "app_store" or "release"), and where the switches of the
+    // Developer screen are kept. An empty path keeps them nowhere.
+    property string buildChannel: "release"
+    property string developerFile
     // True on a device with a touch screen.
     property bool touchDevice
+    // The frames do not move the game on. The tests set it, to move the game on by hand.
+    property bool gameHeld
 
     width: windowWidth
     height: windowHeight
@@ -20,7 +26,7 @@ Window {
     title: qsTr("Snake")
     color: Theme.background
 
-    // The screen shown over the title or the game over screen: "", "nameEntry", "leaderboard", "achievements", "settings", "about" or "notice". A game that starts
+    // The screen shown over the title or the game over screen: "", "nameEntry", "leaderboard", "achievements", "settings", "about", "developer" or "notice". A game that starts
     // clears it.
     property string overlay
 
@@ -28,6 +34,22 @@ Window {
     property string noticeKind: "licence"
     readonly property string noticeTitle: noticeKind === "licence" ? qsTr("Licence") : noticeKind === "notices" ? qsTr("Third-party notices") : qsTr("Font licence")
     readonly property string noticeBody: noticeKind === "licence" ? AboutInfo.licenceText : noticeKind === "notices" ? AboutInfo.noticesText : AboutInfo.fontLicenceText
+
+    // The name of the screen that shows, for the profiler's timeline.
+    readonly property string shownScreen: {
+        if (overlay !== "")
+            return overlay;
+        switch (gameModel.state) {
+        case GameViewModel.State.Running:
+            return "game";
+        case GameViewModel.State.Paused:
+            return inputModel.calibrating ? "calibration" : "pause";
+        case GameViewModel.State.GameOver:
+            return effectsModel.dying ? "crash" : "game over";
+        default:
+            return "title";
+        }
+    }
 
     function showLeaderboard() {
         overlay = "leaderboard";
@@ -128,6 +150,17 @@ Window {
         saveFile: root.saveFile
     }
 
+    // The profiler's switches, for whoever works on the game.
+    DeveloperModel {
+        id: developerModel
+
+        objectName: "developer"
+        channel: root.buildChannel
+        settingsFile: root.developerFile
+        screen: root.shownScreen
+        away: Application.state === Qt.ApplicationSuspended || Application.state === Qt.ApplicationHidden
+    }
+
     // The burst when the snake eats, the points that rise, and the shake of a crash.
     EffectsModel {
         id: effectsModel
@@ -150,7 +183,8 @@ Window {
             // The tilt is read first, so that a turn is in place for the tick that the frame runs. While it is calibrated the
             // game is held, and the frames only move the wait on.
             inputModel.update(frameTime);
-            gameModel.advance(frameTime);
+            if (!root.gameHeld)
+                gameModel.advance(frameTime);
         }
     }
 
@@ -229,6 +263,7 @@ Window {
         objectName: "aboutScreen"
         anchors.fill: parent
         profile: profileModel
+        developer: developerModel
         visible: root.overlay === "about"
         focus: visible
         onClosed: root.overlay = "settings"
@@ -236,6 +271,16 @@ Window {
             root.noticeKind = kind;
             root.overlay = "notice";
         }
+        onDeveloperRequested: root.overlay = "developer"
+    }
+
+    DeveloperScreen {
+        objectName: "developerScreen"
+        anchors.fill: parent
+        visible: root.overlay === "developer"
+        focus: visible
+        developer: developerModel
+        onClosed: root.overlay = "about"
     }
 
     NoticeScreen {

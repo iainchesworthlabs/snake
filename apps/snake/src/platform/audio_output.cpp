@@ -3,6 +3,7 @@
 
 #include "snake/audio/synth.hpp"
 #include "snake/audio/tunes.hpp"
+#include "snake/profiling/zones.hpp"
 
 #include <miniaudio.h>
 
@@ -155,6 +156,8 @@ bool AudioOutput::music_playing() const
 
 void AudioOutput::render(std::span<std::int16_t> out)
 {
+    // On the audio thread, and the wait for the lock is in it.
+    SNAKE_PROFILE_ZONE("sound: render");
     const std::lock_guard guard(m_Impl->lock);
     m_Impl->synth.render(out);
     if (m_Impl->gain < 1.0F)

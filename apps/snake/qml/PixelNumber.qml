@@ -5,7 +5,7 @@ import QtQuick
 
 // A number drawn from squares on a 3 by 5 grid, each square `cell` pixels wide, so that every digit is the same few pixels at any
 // size and none can be mistaken for another. The font of the game draws a 2, a 3 and a 5 as an 8, an 8 and an S at the sizes
-// a score is set in. Only digits are drawn; any other character leaves a gap. `text` is what is shown, and what a reader of
+// a score is set in. Digits and the full stop of an address are drawn; any other character leaves a gap. `text` is what is shown, and what a reader of
 // the screen hears.
 Item {
     id: root
@@ -26,7 +26,8 @@ Item {
             "6": "111100111101111",
             "7": "111001001010010",
             "8": "111101111101111",
-            "9": "111101111001111"
+            "9": "111101111001111",
+            ".": "000000000000010"
         })
 
     implicitWidth: text.length > 0 ? text.length * 4 * cell - cell : 0

@@ -19,3 +19,8 @@ called_from_lib:libQt6OpenGL.so.6
 called_from_lib:libglib-2.0.so.0
 called_from_lib:libgobject-2.0.so.0
 called_from_lib:libgio-2.0.so.0
+
+# Qt generates a QML cache loader into each program: a registry that is filled before main and
+# read on QQmlThread. It is compiled with the program, so it is instrumented, but the thread is
+# started inside Qt, so ThreadSanitizer does not see that the registry was written first.
+race:qmlcache_loader.cpp

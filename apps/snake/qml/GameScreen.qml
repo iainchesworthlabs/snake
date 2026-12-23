@@ -299,7 +299,7 @@ FocusScope {
         // The food bobs up and down. Each half is an ease-in-out, as in the design.
         SequentialAnimation on foodLift {
             loops: Animation.Infinite
-            running: root.game.state !== GameViewModel.State.Paused && !root.profile.reducedMotion
+            running: root.visible && root.game.state !== GameViewModel.State.Paused && !root.profile.reducedMotion
 
             NumberAnimation {
                 to: 1

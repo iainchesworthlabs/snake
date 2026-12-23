@@ -2,6 +2,7 @@
 #include "viewmodel/haptics_director.hpp"
 
 #include "device/haptics.hpp"
+#include "snake/profiling/zones.hpp"
 #include "viewmodel/game_view_model.hpp"
 
 namespace snake::ui
@@ -25,8 +26,18 @@ void HapticsDirector::setGame(GameViewModel* game)
     if (m_Game != nullptr)
     {
         connect(m_Game, &GameViewModel::tickEvent, this, &HapticsDirector::on_tick_event);
+        connect(m_Game, &GameViewModel::stateChanged, this, &HapticsDirector::on_state_changed);
     }
     emit gameChanged();
+}
+
+void HapticsDirector::on_state_changed()
+{
+    if (m_Haptics != nullptr && m_Game->state() == GameViewModel::State::Running)
+    {
+        SNAKE_PROFILE_ZONE("haptics: prepare");
+        m_Haptics->prepare();
+    }
 }
 
 void HapticsDirector::on_tick_event(GameViewModel::Event event)
@@ -35,6 +46,7 @@ void HapticsDirector::on_tick_event(GameViewModel::Event event)
     {
         return;
     }
+    SNAKE_PROFILE_ZONE("haptics: play");
     switch (event)
     {
     case GameViewModel::Event::Ate:

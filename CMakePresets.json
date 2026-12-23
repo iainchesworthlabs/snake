@@ -12,6 +12,12 @@
       }
     },
     {
+      "name": "tracy",
+      "hidden": true,
+      "description": "Tracy's client in the build, started at launch in Debug and TestFlight builds and by the Developer screen's switch in the others (docs/profiling.md). Not with a sanitizer or coverage, which IclSanitizers.cmake refuses.",
+      "cacheVariables": { "ICL_ENABLE_TRACY": "ON", "VCPKG_MANIFEST_FEATURES": "profiling" }
+    },
+    {
       "name": "linux-base",
       "hidden": true,
       "inherits": "base",
@@ -21,13 +27,13 @@
     {
       "name": "linux-debug",
       "displayName": "Linux, Debug, Tracy on",
-      "inherits": "linux-base",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "ICL_ENABLE_TRACY": "ON", "VCPKG_MANIFEST_FEATURES": "profiling" }
+      "inherits": ["linux-base", "tracy"],
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
     },
     {
       "name": "linux-release",
-      "displayName": "Linux, Release",
-      "inherits": "linux-base",
+      "displayName": "Linux, Release, Tracy on",
+      "inherits": ["linux-base", "tracy"],
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     },
     {
@@ -50,15 +56,15 @@
     },
     {
       "name": "macos-release",
-      "displayName": "macOS, Release",
-      "inherits": "base",
+      "displayName": "macOS, Release, Tracy on",
+      "inherits": ["base", "tracy"],
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" },
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "VCPKG_TARGET_TRIPLET": "arm64-osx" }
     },
     {
       "name": "windows-msvc-release",
-      "displayName": "Windows, MSVC, Release",
-      "inherits": "base",
+      "displayName": "Windows, MSVC, Release, Tracy on",
+      "inherits": ["base", "tracy"],
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
@@ -71,7 +77,7 @@
       "name": "windows-msvc-asan",
       "displayName": "Windows, MSVC, AddressSanitizer, /O1",
       "inherits": "windows-msvc-release",
-      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "ICL_SANITIZERS": "address" }
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "ICL_SANITIZERS": "address", "ICL_ENABLE_TRACY": "OFF", "VCPKG_MANIFEST_FEATURES": "" }
     },
     {
       "name": "mobile-base",
@@ -122,10 +128,11 @@
     },
     {
       "name": "ios-release",
-      "displayName": "iOS (device, Release, unsigned)",
+      "displayName": "iOS (device, Release, unsigned), Tracy on",
       "description": "An iPhone or iPad (arm64), built by Xcode on a Mac with Qt's iOS kit (QT_ROOT_DIR) and a desktop Qt of the same version for its host tools (QT_HOST_PATH). Unsigned: it needs no Apple account.",
       "inherits": [
-        "mobile-base"
+        "mobile-base",
+        "tracy"
       ],
       "generator": "Xcode",
       "condition": {
@@ -147,6 +154,20 @@
         "CMAKE_XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY": "",
         "CMAKE_BUILD_TYPE": "Release"
       }
+    },
+    {
+      "name": "ios-simulator",
+      "displayName": "iOS Simulator (x86_64, Release), for the App Store pictures",
+      "description": "The application for the iOS Simulator, which can start on a screen of the App Store pictures (SNAKE_STORE_SCENES, tools/store/capture.sh). Qt's libraries for the Simulator are x86_64 only, so a Mac with Apple silicon runs it under Rosetta. Never released.",
+      "inherits": [
+        "ios-release"
+      ],
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x64-ios",
+        "CMAKE_OSX_SYSROOT": "iphonesimulator",
+        "CMAKE_OSX_ARCHITECTURES": "x86_64",
+        "SNAKE_STORE_SCENES": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -160,7 +181,8 @@
     { "name": "windows-msvc-asan", "configurePreset": "windows-msvc-asan" },
     { "name": "android-arm64-release", "configurePreset": "android-arm64-release" },
     { "name": "android-arm64-debuggable", "configurePreset": "android-arm64-debuggable" },
-    { "name": "ios-release", "configurePreset": "ios-release", "configuration": "Release" }
+    { "name": "ios-release", "configurePreset": "ios-release", "configuration": "Release" },
+    { "name": "ios-simulator", "configurePreset": "ios-simulator", "configuration": "Release" }
   ],
   "testPresets": [
     { "name": "linux-debug", "configurePreset": "linux-debug", "output": { "outputOnFailure": true } },
