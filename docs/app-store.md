@@ -1,6 +1,6 @@
 # App Store release
 
-This is the owner's working page for putting Snake 1.0.0 in the App Store: the order of the work, what to enter in App
+This is the owner's working page for putting Snake 1.0.1 in the App Store: the order of the work, what to enter in App
 Store Connect (the text is here to copy), what to check in TestFlight, and what has to be true before pressing
 **Submit for Review**. The build itself is described in [Installing on an iPhone or iPad](ios-install.md) and
 [Releasing](releasing.md); the signing pieces are in `docs/ios-signing.md` of `icl-common-infra`.
@@ -18,10 +18,10 @@ Apple for review. The text comes from the game as it is on `develop`, and every 
 | Achievements | Twelve are on `develop` since 20 November 2026, with the Achievements screen, the copy to Game Center and the twelve images. The four leaderboards and the twelve achievements were made in App Store Connect on 22 December 2026 (run 50979996052). They are not on the version yet, and nothing of them has been recorded as seen on a device. |
 | Bundle identifier | `com.iainchesworthlabs.snake`. The app record is named **ICL Snake** (the name under the icon is Snake). |
 | Signing | App Store profile, Apple Distribution certificate and the App Store Connect API key are set as secrets. `SIGN_IOS_UPLOAD=true` and `SIGN_IOS_ADHOC=true` are set; upload wins. |
-| Last iOS build | Release workflow run 51258809781 (23 December 2026) makes version 1.0.0, build 33, from `develop` for TestFlight. It is the one for the test plan: it has the shorter end of a game and the profiler that opens again after the background, and the device's addresses on the Developer screen. |
+| Last iOS build | Release workflow run 51274002772 (23 December 2026) makes version 1.0.1, build 35, from `develop` for TestFlight. It has the simpler English text. Version 1.0.0 (build 34) was published on GitHub and was not sent to Apple. |
 | On a device | The owner is trying the TestFlight build on an iPhone 17 (19 November 2026) and plans to try it on an iPad. Until results are written into the test plan below, nothing about how it plays on a device is recorded. |
-| Version in the source | `1.0.0` in `CMakeLists.txt` and `vcpkg.json`, and `CHANGELOG.md` has its section. Set its date, and the one in `docs/whats-new.md`, to the day of the tag. |
-| The record | Text, links, categories, price, countries, age rating, App Privacy, content rights and the review contact are in. Game Center is ticked for the version, and build 29 is on it until the build of the tag replaces it. The six iPhone and six iPad screenshots are in. Missing: the accessibility labels, and the leaderboards and achievements in the review submission. |
+| Version in the source | `1.0.1` in `CMakeLists.txt` and `vcpkg.json`, and `CHANGELOG.md` has its section. Set its date, and the one in `docs/whats-new.md`, to the day of the tag. |
+| The record | Text, links, categories, price, countries, age rating, App Privacy, content rights, the review contact, the six iPhone and six iPad screenshots, and the drafts of the accessibility labels are in. Game Center is ticked for the version. Missing: the build of the tag, and the leaderboards and achievements in the review submission. |
 | Privacy and support pages | Live at `https://iainchesworthlabs.com/snake/privacy/` and `.../support/`. |
 
 ## The order of the work
@@ -76,7 +76,7 @@ nothing in this plan is done for you.
 | Support URL | `https://iainchesworthlabs.com/snake/support/` |
 | Marketing URL | `https://iainchesworthlabs.com/snake/` |
 | Copyright | `2026 Iain Chesworth` (the game's own text is "Copyright (C) Iain Chesworth Labs contributors") |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Age rating | See below |
 | Content rights | The sounds and tunes are made in code and the art is made for the game; the font and the libraries are third-party, under licences listed in the package's `THIRD-PARTY-NOTICES.txt`. Confirm that you hold the rights you need before ticking. |
 | App Review contact | The owner's name, phone and email (kept by Apple, not shown) |
@@ -332,9 +332,9 @@ repository does not show that for any of them yet:
 | Voice Control | Not tried | Say each button's name on a device |
 | Larger Text | The screens are a fixed layout that is scaled to the display, so the text does not follow the device's size | Do not declare |
 | Dark Interface | The game has its own look and does not follow the device's | Do not declare |
-| Differentiate Without Color Alone | From the code: a chosen mode has a tick, a locked one a padlock, a switch shows its position, and one portal of a pair has a dot | Look at every screen on a device with a grey-scale filter on |
+| Differentiate Without Color Alone | From the code: a chosen mode has a tick, a locked one a padlock, a switch shows its position, and one portal of a pair has a dot | Checked by the owner on an iPhone on 22 December 2026. In the draft for iPhone and iPad; Apple lets it be published once a version is released |
 | Sufficient Contrast | Measured from the design tokens: text is 5:1 or better and the blueberry has an edge of 5.3:1, but the coral of the snake is 2.1 to 2.5:1 against the board, and Apple asks for 3:1 | Do not declare until the snake is changed |
-| Reduced Motion | A switch in Settings, set from the device's setting on a first run. It stops the shake, the flashing, the bobbing food and the game on the title screen | Check on the device that the setting is followed and all four stop |
+| Reduced Motion | A switch in Settings, set from the device's setting on a first run. It stops the shake, the flashing, the bobbing food and the game on the title screen | Checked by the owner on an iPhone on 22 December 2026. In the draft for iPhone and iPad; Apple lets it be published once a version is released |
 | Captions, Audio Descriptions | The game has no speech or video | Not applicable |
 
 Declare nothing that has not been tried. The [accessibility page](accessibility.md) says the same ("Not tested yet"): after
@@ -397,7 +397,7 @@ for tilt, swipe and the d-pad, and what to write down.
 | Each language (set the device's language): every screen shows with no cut-off text. Hebrew and Yiddish read right to left. | |
 | Reduced motion: follows the device's setting on a first run; the switch removes shake and flashing | |
 | A long session, ten minutes: it holds its frame rate, does not get hot, and does not run out of memory | |
-| About: the version says 1.0.0 and the build number is the run number; the source link opens the browser | |
+| About: the version says 1.0.1 and the build number is the run number; the source link opens the browser | |
 | VoiceOver on: each screen reads sensibly, the controls can be reached and used, and how far a game can be played is written down | |
 | Largest text size and Bold Text on: nothing is cut off or overlaps (the game draws its own text, so it may not change at all, which is fine to record) | |
 | Reduce Motion on in iOS Settings, then a clean install: the game's switch starts on and the shake and flashing are gone | |
@@ -414,7 +414,7 @@ the notch or the home indicator, or a leaderboard that is lost.
 
 ## Before pressing Submit for Review
 
-- [ ] The version in the build is 1.0.0, the build is the one made by the `v1.0.0` tag, and it is attached to the version.
+- [ ] The version in the build is 1.0.1, the build is the one made by the `v1.0.1` tag, and it is attached to the version.
 - [ ] Every row of the test plan has a result, and nothing on the stop list is open.
 - [ ] iPhone and iPad screenshots are uploaded, from a device or the Simulator.
 - [ ] The description, the keywords, the URLs and the copyright above are entered, and the three URLs open.
