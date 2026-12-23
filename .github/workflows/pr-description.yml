@@ -1,16 +1,14 @@
 name: Pull request description
 
-# Removes the attribution lines that a coding tool adds to a pull request description. The squash
-# merge uses the description as the commit message, and the Policy check rejects those lines.
-#
-# `edited` is here because the tool can add its lines again each time it writes the description. The
-# change this workflow makes starts no other run: GitHub starts none for an edit by GITHUB_TOKEN.
-# See docs/ci.md, "The description of a pull request".
+# Removes the attribution lines that a coding tool adds to a pull request description each time it
+# saves one. ci.yml does the same before the Policy check when a pull request is opened or pushed to.
+# This workflow covers an edit, which does not start ci.yml. See docs/ci.md, "The description of a
+# pull request".
 
 on:
   pull_request:
     branches: [develop]
-    types: [opened, edited, reopened, synchronize, ready_for_review]
+    types: [edited]
 
 permissions: {}
 
@@ -19,36 +17,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  strip-attribution:
-    name: Strip attribution
-    # The token is read-only for a fork and for Dependabot, so the job could not write there.
-    if: >-
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
+  strip-footer:
+    name: Strip the footer
     permissions:
-      contents: read # check out the script
-      pull-requests: write # change the description
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: tools/ci
-      - name: Strip the description
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PULL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
-        run: |
-          set -euo pipefail
-          # Reads the description as it is now, not as it was when the event was sent.
-          gh api "$PULL" | jq -j '.body // ""' > "$RUNNER_TEMP/before.md"
-          python3 tools/ci/strip_pr_attribution.py < "$RUNNER_TEMP/before.md" > "$RUNNER_TEMP/after.md"
-          if cmp --silent "$RUNNER_TEMP/before.md" "$RUNNER_TEMP/after.md"; then
-            echo "Nothing to remove."
-            exit 0
-          fi
-          jq -n --rawfile body "$RUNNER_TEMP/after.md" '{body: $body}' \
-            | gh api --silent -X PATCH "$PULL" --input -
-          echo "Removed the attribution lines."
+      pull-requests: write
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/strip-pr-footer.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48

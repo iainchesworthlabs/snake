@@ -269,13 +269,14 @@ Approve a waiting run in Actions (*Publish the site*, *Review deployments*) or i
 
 ## The description of a pull request
 
-`pr-description.yml` removes the attribution lines that Claude Code adds to a description: its footer, the link to its
-session, the lines of a project thread and its co-author trailer. `tools/ci/strip_pr_attribution.py` holds the exact forms and
-removes whole lines only. It runs when a pull request is opened, edited or pushed to, except for a fork or Dependabot, where
-the token is read-only. It takes `contents: read` and `pull-requests: write`, and no secret. It does not change commit messages.
+The squash merge uses the description as the commit message, and Policy rejects the attribution lines that Claude Code adds
+to a description. The shared `strip-pr-footer.yml` of `icl-common-infra` removes those lines and changes nothing else. It runs
+in `ci.yml` before Policy, when a pull request is opened or pushed to, and in `pr-description.yml` after an edit. It takes
+`pull-requests: write` and no secret, and skips a fork and Dependabot, where the token is read-only. It does not change
+commit messages.
 
-The Policy check reads the description from the event that started CI, and CI does not run again after an edit. So a pull
-request that is opened with these lines fails Policy until the next push, although the description is already clean.
+Policy reads the description as it is when the job runs. An edit does not start CI, so after a correction by hand, re-run the
+failed Policy job.
 
 ## Required checks
 
