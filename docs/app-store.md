@@ -5,6 +5,9 @@ Store Connect (the text is here to copy), what to check in TestFlight, and what 
 **Submit for Review**. The build itself is described in [Installing on an iPhone or iPad](ios-install.md) and
 [Releasing](releasing.md); the signing pieces are in `docs/ios-signing.md` of `icl-common-infra`.
 
+The store text, the Game Center descriptions and the notes for App Review follow the writing rules of ASD-STE100 as far as
+we can check without its dictionary.
+
 The record in App Store Connect was filled in from this page on 22 December 2026 and is a draft: nothing has been sent to
 Apple for review. The text comes from the game as it is on `develop`, and every claim in it is one the [privacy](privacy.md), [features](features.md) and [how to play](how-to-play.md) pages already make.
 
@@ -81,36 +84,52 @@ nothing in this plan is done for you.
 
 ### Promotional text (170 characters at most, can change without a new build)
 
-> Steer by tilt, swipe or d-pad. Four modes, a top 10 for each, twelve achievements, Game Center, eight languages. No account, no ads, no tracking.
+> Steer with tilt, swipe or d-pad. Four modes, each with a top 10. Twelve achievements, Game Center and eight
+> languages. No account, no ads, no tracking.
 
 ### Description (4,000 characters at most)
 
 > Snake is a Snake game with four modes.
 >
-> **Four modes.** Easy has walls that wrap around, and is gentler. Classic has walls that end the game. Score 2,000 in
-> Classic to open Portals, where pairs of portals carry the snake across the board. Score 3,000 to open Hot potato, where
-> a bomb rolls down your body and you have to shed your tail before it goes off.
+> **FOUR MODES**<br>
+> Easy: The snake moves slowly. If it goes through a wall, it comes back on the opposite side.<br>
+> Classic: The snake moves faster. If it hits a wall, the game ends.<br>
+> Portals: The snake goes into one portal and comes out of the other portal of the pair. To open this mode, get 2,000
+> points in Classic.<br>
+> Hot potato: When the snake eats a bomb, the bomb moves along its body to the tail. Push Shed to release the bomb
+> before it explodes. To open this mode, get 3,000 points in Classic.
 >
-> **Combos and bonus items.** Eat quickly to build a combo. A bonus item turns up every so often, and goes if you wait.
+> **COMBOS AND BONUS ITEMS**<br>
+> Eat quickly to increase the combo. A larger combo gives you more points. Bonus items show on the board for a short
+> time.
 >
-> **Steer your way.** Tilt the phone, swipe, or use an on-screen d-pad or joystick. Tilt has a dead zone and can be
-> recalibrated from the pause screen. The screen does not turn while you play.
+> **CONTROLS**<br>
+> Tilt the device, swipe, or use the on-screen d-pad or joystick. You can calibrate the tilt control again from the
+> pause screen. The screen does not turn during a game.
 >
-> **A leaderboard for each mode.** The top 10, with the names you type, kept on your device. Sign in to Game Center and
-> your scores also go on a Game Center leaderboard for each mode.
+> **A LEADERBOARD FOR EACH MODE**<br>
+> Each mode has a top 10. The game keeps your scores on your device, with the names that you type. If you sign in to
+> Game Center, the game also sends your scores to the Game Center leaderboards.
 >
-> **Twelve achievements.** From your first trip through the wall in Easy to 1,000 blueberries eaten. They are kept on
-> your device and listed on the Achievements screen. Sign in to Game Center and the ones you earn show there too.
+> **TWELVE ACHIEVEMENTS**<br>
+> For example, go through a wall in Easy, or eat 1,000 blueberries. The game keeps your achievements on your device.
+> The Achievements screen shows them. If you sign in to Game Center, Game Center also shows them.
 >
-> **Sound you can set.** A volume control, and separate switches for sound and music.
+> **SOUND**<br>
+> There is a volume control. There is one switch for the sound and one switch for the music.
 >
-> **Eight languages.** English, French, Spanish, German, Japanese, Simplified Chinese, Hebrew and Yiddish.
+> **EIGHT LANGUAGES**<br>
+> English, French, Spanish, German, Japanese, Simplified Chinese, Hebrew and Yiddish.
 >
-> **Reduced motion.** A switch turns off the shake and the bobbing food. It follows your device's setting the first time.
+> **REDUCED MOTION**<br>
+> One switch stops the movement of the food and the shake of the screen. When you start the game for the first time,
+> it uses the setting of your device.
 >
-> **Your data stays yours.** No account, no ads, no analytics. The game works offline and asks for no permission; the
-> only things it ever sends are your scores and the achievements you earn, to Game Center, and only if you are signed in
-> to it. The source code is public under the GNU General Public License, version 3 or later.
+> **YOUR DATA**<br>
+> The game has no account, no ads and no analytics. It operates offline and does not ask for permissions. If you sign
+> in to Game Center, the game sends your scores and achievements to Game Center. It does not send other data.
+>
+> The source code is public. It is available under the GNU General Public License, version 3 or later.
 
 The mode descriptions and the unlock scores come from [How to play](how-to-play.md); check them against the game before
 pasting. The count of achievements and the two named in the description come from
@@ -154,19 +173,35 @@ and does not use https), so App Store Connect does not ask.
 
 ### Notes for App Review
 
-> Snake needs no account, sign-in, server or special hardware, and there is nothing to configure. Open the app and tap
-> Play. Easy and Classic are open from the start; Portals (score 2,000 in Classic) and Hot potato (score 3,000 in
-> Classic) are shown on the title screen with their targets and open when the player has scored them, so a reviewer will
-> see them locked. Steering: swipe on the board, use the on-screen controls, or tilt the device. The
-> game works offline and collects no data. A test copy (TestFlight, and the copy you review) starts a profiler for the
-> developer, so iOS may ask to allow the local network: the game plays the same whichever you choose. In the App Store
-> version the profiler is off; the switch is in Settings, About, after five taps on the version, then Developer. It sends
-> timings and details of the device, to a computer on the same network that connects to it, and the game asks for no other permission. The game has twelve achievements, kept on the device
-> and listed on the Achievements screen (the cup button on the title screen). Seven can be earned in Easy and Classic;
-> five need Portals or Hot potato to be open, so a reviewer will see those not earned. Game Center is optional: if the player is
-> signed in, the score of each game goes to the Game Center leaderboard of its mode and the achievements earned are
-> reported to Game Center, and a Game Center button on the leaderboard screen and on the Achievements screen opens it;
-> without it nothing changes.
+> **HOW TO START**<br>
+> Snake does not use an account, a server or special hardware. No configuration is necessary. Open the app and tap
+> Play.
+>
+> **MODES**<br>
+> Easy and Classic are open from the start. Portals and Hot potato are locked. The title screen shows the score that
+> opens each mode. To open Portals, get 2,000 points in Classic. To open Hot potato, get 3,000 points in Classic.
+>
+> **CONTROLS**<br>
+> Swipe on the board, use the on-screen controls, or tilt the device.
+>
+> **DATA AND PERMISSIONS**<br>
+> The game operates offline and collects no data. The copy that you review is a test copy. A test copy starts a
+> profiler for the developer. Thus iOS can ask for access to the local network. The game operates correctly if you
+> allow access or if you do not. The game does not ask for other permissions.
+>
+> In the App Store version, the profiler is off. To find the switch, open Settings, then About. Tap the version five
+> times, then open Developer. The profiler sends timings and details of the device to a computer that connects to it
+> on the same network.
+>
+> **ACHIEVEMENTS**<br>
+> The game has twelve achievements and keeps them on the device. To see them, tap the cup button on the title screen.
+> You can get seven achievements in Easy and Classic. The other five are only available when Portals or Hot potato is
+> open.
+>
+> **GAME CENTER**<br>
+> Game Center is optional. If the player signs in, the game sends the score of each game to the leaderboard for that
+> mode. It also sends the achievements to Game Center. The Leaderboard screen and the Achievements screen have a
+> button that opens Game Center. If the player does not sign in, the game operates in the same way.
 
 If Apple asks to see Portals or Hot potato, or the five achievements that need them open, the way is to play Classic to
 those scores; there is no shortcut in the build. If the owner would rather reviewers could see them, that is a change to
