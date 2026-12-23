@@ -268,6 +268,17 @@ Remove-Item $file
 
 Approve a waiting run in Actions (*Publish the site*, *Review deployments*) or in the GitHub mobile app.
 
+## The description of a pull request
+
+The squash merge uses the description as the commit message, and Policy rejects the attribution lines that Claude Code adds
+to a description. The shared `strip-pr-footer.yml` of `icl-common-infra` removes those lines and changes nothing else. It runs
+in `ci.yml` before Policy, when a pull request is opened or pushed to, and in `pr-description.yml` after an edit. It takes
+`pull-requests: write` and no secret, and skips a fork and Dependabot, where the token is read-only. It does not change
+commit messages.
+
+Policy reads the description as it is when the job runs. An edit does not start CI, so after a correction by hand, re-run the
+failed Policy job.
+
 ## Required checks
 
 Two jobs defined in `ci.yml` are the required checks: **CI Status** and **Scan dependency diff**.
