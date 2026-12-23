@@ -267,6 +267,16 @@ Remove-Item $file
 
 Approve a waiting run in Actions (*Publish the site*, *Review deployments*) or in the GitHub mobile app.
 
+## The description of a pull request
+
+`pr-description.yml` removes the attribution lines that Claude Code adds to a description: its footer, the link to its
+session, the lines of a project thread and its co-author trailer. `tools/ci/strip_pr_attribution.py` holds the exact forms and
+removes whole lines only. It runs when a pull request is opened, edited or pushed to, except for a fork or Dependabot, where
+the token is read-only. It takes `contents: read` and `pull-requests: write`, and no secret. It does not change commit messages.
+
+The Policy check reads the description from the event that started CI, and CI does not run again after an edit. So a pull
+request that is opened with these lines fails Policy until the next push, although the description is already clean.
+
 ## Required checks
 
 Two jobs defined in `ci.yml` are the required checks: **CI Status** and **Scan dependency diff**.
