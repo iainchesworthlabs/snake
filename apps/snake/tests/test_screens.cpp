@@ -28,10 +28,12 @@
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <QAccessible>
 #include <QByteArray>
 #include <QColor>
+#include <QDir>
 #include <QGuiApplication>
 #include <QImage>
 #include <QLocale>
@@ -57,6 +59,7 @@
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 using snake::sim::Mode;
@@ -4106,4 +4109,81 @@ TEST_CASE("The title's last row in English is Leaderboard, Achievements and Sett
     // The Leaderboard button has narrowed to make room.
     CHECK(scene_rect(app, "leaderboardButton").width() == Catch::Approx(240.0));
     CHECK(scene_rect(app, "achievementsButton").width() == Catch::Approx(50.0));
+}
+
+// Not a test of the game: it draws the pictures on the pages of the website, so that they can be taken again whenever
+// the game looks different (docs/releasing.md, "The website at each release"). It runs only when it is asked for by
+// name.
+TEST_CASE("The pictures of the website", "[.site-pictures]")
+{
+    const QString folder = qEnvironmentVariable("SNAKE_SITE_PICTURES");
+    if (folder.isEmpty())
+    {
+        SKIP("SNAKE_SITE_PICTURES does not name the folder for the pictures");
+    }
+    REQUIRE(QDir().mkpath(folder));
+    const UsLocale us;
+    const bool phone = GENERATE(false, true);
+    const auto save = [&folder, phone](App& app, const char* name)
+    {
+        const QString file =
+            QStringLiteral("snake-%1-%2.png")
+                .arg(phone ? QStringLiteral("phone") : QStringLiteral("desktop"), QString::fromLatin1(name));
+        INFO(file.toStdString());
+        REQUIRE(app.render().save(QDir(folder).filePath(file)));
+    };
+    App app(phone, phone ? PAGE_WIDTH : 1100, phone ? PAGE_HEIGHT : 700);
+    // Made-up names. An Easy score last, so that no row of the Classic leaderboard is marked as the newest.
+    constexpr std::array<std::pair<const char*, std::uint32_t>, 6> SCORES{
+        {{"SAM", 980}, {"POPPY", 1560}, {"KAI", 2120}, {"JUNO", 2980}, {"LEO", 3640}, {"MAYA", 4210}}};
+    for (const auto& [name, score] : SCORES)
+    {
+        app.profile().record_game(snake::sim::Mode::CLASSIC, score, tally_of(Played{.blueberries = 11, .bonus = true}));
+        app.save_score_as(QString::fromLatin1(name));
+    }
+    app.profile().record_game(snake::sim::Mode::EASY, 640);
+    app.save_score_as(QStringLiteral("SAM"));
+
+    // The food is far enough from the head for both to be seen.
+    const auto apart = [](const snake::sim::Simulation& game)
+    { return std::abs(game.food().x - game.head().x) + std::abs(game.food().y - game.head().y) > 6; };
+    // The preview on the title shows only some of the rows of its board.
+    const auto in_view = [&apart](const snake::sim::Simulation& game)
+    {
+        const auto shown = [](snake::sim::Cell cell) { return cell.y >= 9 && cell.y <= 13; };
+        return apart(game) && shown(game.food()) && shown(game.head());
+    };
+    for (int i = 0; i < 5000 && !in_view(app.demo().session().simulation()); ++i)
+    {
+        app.demo().advance(0.18);
+    }
+    save(app, "title");
+
+    app.game().setMode(GameViewModel::Mode::Classic);
+    app.profile().setBoardMode(GameViewModel::Mode::Classic);
+    app.window().setProperty("overlay", QStringLiteral("leaderboard"));
+    save(app, "leaderboard");
+    app.window().setProperty("overlay", QStringLiteral("achievements"));
+    save(app, "achievements");
+    app.window().setProperty("overlay", QString());
+
+    app.start_classic();
+    const snake::sim::Simulation& game = app.game().session().simulation();
+    constexpr int MOST_STEPS = 100'000;
+    for (int i = 0; i < MOST_STEPS && app.game().state() == State::Running; ++i)
+    {
+        if (game.score() >= 700 && game.bonus().has_value() && apart(game))
+        {
+            break;
+        }
+        if (game.pending_turns().empty())
+        {
+            app.game().turn(snake::sim::autoplay(game));
+        }
+        app.game().advance(0.01);
+    }
+    REQUIRE(app.game().state() == State::Running);
+    // The points and the crumbs of what was eaten have gone.
+    app.effects().advance(5.0);
+    save(app, "game");
 }

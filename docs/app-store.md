@@ -447,7 +447,9 @@ the notch or the home indicator, or a leaderboard that is lost.
 
 - Release the version in App Store Connect (or let it release itself).
 - In `docs/index.md`: put the App Store badge and link where its `OWNER DECISION` comment is, and change "Coming to the App
-  Store" and "Not out yet". Also change the same wording in `docs/features.md`, `docs/faq.md`, `docs/press.md` and
-  `docs/whats-new.md` (which also has a version and date to fill in), and the `site_description` in `mkdocs.yml`.
+  Store" and "Not available yet". Also change the same wording in `docs/faq.md`, `docs/press.md` and `docs/whats-new.md`, and
+  the `site_description` in `mkdocs.yml`.
+- In `docs/icl-app.json`, add "iPhone and iPad" to the `tags`. Then deploy the company site again
+  ([The website at each release](releasing.md#the-website-at-each-release)).
 - Put the real iPhone and iPad screenshots in the home page card and on the press page.
 - Update [Installing on an iPhone or iPad](ios-install.md), which says the game is not in the App Store.
