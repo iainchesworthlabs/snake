@@ -93,11 +93,11 @@
         <translation>あたらしいきろく！</translation>
     </message>
     <message>
-        <source>%L1 more to beat your best.</source>
+        <source>Your score is %L1 points below your best.</source>
         <translation>ベストまで あと%L1てん！</translation>
     </message>
     <message>
-        <source>You matched your best.</source>
+        <source>Your score is equal to your best.</source>
         <translation>ベストと おなじ てんすう！</translation>
     </message>
     <message>
@@ -162,7 +162,7 @@
         <translation>かたむきを あわせています</translation>
     </message>
     <message>
-        <source>Hold the phone how you like to play.</source>
+        <source>Hold the phone in the position that you will use.</source>
         <translation>あそびやすい もちかたで スマホを もってね。</translation>
     </message>
     <message>
@@ -446,7 +446,7 @@
         <translation>%1 の ランキングを リセットする？</translation>
     </message>
     <message>
-        <source>Every score on it will be deleted. This cannot be undone.</source>
+        <source>This deletes all its scores. You cannot get them back.</source>
         <translation>スコアが ぜんぶ きえます。もとには もどせません。</translation>
     </message>
     <message>
@@ -553,11 +553,11 @@
         <translation>4つの モード</translation>
     </message>
     <message>
-        <source>Leave one side of the board in Easy and come back on the other.</source>
+        <source>In Easy, go through one side of the board and come back on the opposite side.</source>
         <translation>かんたんで ボードの はしから でて、はんたいがわから もどろう。</translation>
     </message>
     <message>
-        <source>Eat a bonus item before it goes.</source>
+        <source>Eat a bonus item.</source>
         <translation>きえる まえに ボーナスを たべよう。</translation>
     </message>
     <message>
@@ -565,15 +565,15 @@
         <translation>%L1てんの ブルーベリーを たべよう。</translation>
     </message>
     <message>
-        <source>Beat the top score on a mode&apos;s leaderboard.</source>
+        <source>Get a higher score than the top score of a mode.</source>
         <translation>モードの ランキングの いちばんを こえよう。</translation>
     </message>
     <message>
-        <source>Eat until the snake is as fast as it gets.</source>
+        <source>Eat until the snake moves at its maximum speed.</source>
         <translation>へびが いちばん はやくなるまで たべよう。</translation>
     </message>
     <message>
-        <source>Eat %L1 blueberries, over as many games as it takes.</source>
+        <source>Eat a total of %L1 blueberries in one or more games.</source>
         <translation>ブルーベリーを %L1こ たべよう。なんかいの ゲームでも いいよ。</translation>
     </message>
     <message>
@@ -581,7 +581,7 @@
         <translation>ポータルの モードを あけよう。</translation>
     </message>
     <message>
-        <source>Go into a portal and come out of its twin.</source>
+        <source>Go into one portal and come out of the other portal of the pair.</source>
         <translation>ポータルに はいって、ペアの ポータルから でよう。</translation>
     </message>
     <message>
@@ -589,18 +589,18 @@
         <translation>ホットポテトの モードを あけよう。</translation>
     </message>
     <message>
-        <source>Drop a bomb with Shed before it goes off.</source>
+        <source>Use Shed to release a bomb before it explodes.</source>
         <translation>ばくだんが ばくはつする まえに、すてるで すてよう。</translation>
     </message>
     <message>
-        <source>Finish a game in each of the four modes.</source>
+        <source>Complete a game in each of the four modes.</source>
         <translation>4つの モードで ゲームを おわらせよう。</translation>
     </message>
 </context>
 <context>
     <name>snake::ui::ModeListModel</name>
     <message>
-        <source>Slower snake. Walls wrap around.</source>
+        <source>Slower snake. Go through the walls.</source>
         <translation>ゆっくり へび。かべは ぐるっと つながるよ。</translation>
     </message>
     <message>
@@ -608,15 +608,15 @@
         <translation>はやい へび。かべに ぶつかると おわり。</translation>
     </message>
     <message>
-        <source>Paired portals. Step in, pop out.</source>
+        <source>Go into one portal. Come out of the other.</source>
         <translation>ふたごの ポータル。はいって でる。</translation>
     </message>
     <message>
-        <source>Bombs! Shed your tail in time.</source>
+        <source>Release the bomb before it explodes.</source>
         <translation>ばくだん！ しっぽを すてよう。</translation>
     </message>
     <message>
-        <source>Unlocks at %L1 in %2</source>
+        <source>Get %L1 points in %2 to open</source>
         <translation>%2で %L1てんで かいほう</translation>
     </message>
     <message>

@@ -93,12 +93,12 @@
         <translation>New best!</translation>
     </message>
     <message>
-        <source>%L1 more to beat your best.</source>
-        <translation>%L1 more to beat your best.</translation>
+        <source>Your score is %L1 points below your best.</source>
+        <translation>Your score is %L1 points below your best.</translation>
     </message>
     <message>
-        <source>You matched your best.</source>
-        <translation>You matched your best.</translation>
+        <source>Your score is equal to your best.</source>
+        <translation>Your score is equal to your best.</translation>
     </message>
     <message>
         <source>Achievement: %1</source>
@@ -163,8 +163,8 @@
         <translation>Calibrating tilt</translation>
     </message>
     <message>
-        <source>Hold the phone how you like to play.</source>
-        <translation>Hold the phone how you like to play.</translation>
+        <source>Hold the phone in the position that you will use.</source>
+        <translation>Hold the phone in the position that you will use.</translation>
     </message>
     <message>
         <source>Score</source>
@@ -447,8 +447,8 @@
         <translation>Reset the %1 leaderboard?</translation>
     </message>
     <message>
-        <source>Every score on it will be deleted. This cannot be undone.</source>
-        <translation>Every score on it will be deleted. This cannot be undone.</translation>
+        <source>This deletes all its scores. You cannot get them back.</source>
+        <translation>This deletes all its scores. You cannot get them back.</translation>
     </message>
     <message>
         <source>Reset</source>
@@ -554,71 +554,71 @@
         <translation>All four modes</translation>
     </message>
     <message>
-        <source>Leave one side of the board in Easy and come back on the other.</source>
-        <translation>Leave one side of the board in Easy and come back on the other.</translation>
+        <source>In Easy, go through one side of the board and come back on the opposite side.</source>
+        <translation>In Easy, go through one side of the board and come back on the opposite side.</translation>
     </message>
     <message>
-        <source>Eat a bonus item before it goes.</source>
-        <translation>Eat a bonus item before it goes.</translation>
+        <source>Eat a bonus item.</source>
+        <translation>Eat a bonus item.</translation>
     </message>
     <message>
         <source>Eat a blueberry worth %L1 points.</source>
         <translation>Eat a blueberry worth %L1 points.</translation>
     </message>
     <message>
-        <source>Beat the top score on a mode&apos;s leaderboard.</source>
-        <translation>Beat the top score on a mode&apos;s leaderboard.</translation>
+        <source>Get a higher score than the top score of a mode.</source>
+        <translation>Get a higher score than the top score of a mode.</translation>
     </message>
     <message>
-        <source>Eat until the snake is as fast as it gets.</source>
-        <translation>Eat until the snake is as fast as it gets.</translation>
+        <source>Eat until the snake moves at its maximum speed.</source>
+        <translation>Eat until the snake moves at its maximum speed.</translation>
     </message>
     <message>
-        <source>Eat %L1 blueberries, over as many games as it takes.</source>
-        <translation>Eat %L1 blueberries, over as many games as it takes.</translation>
+        <source>Eat a total of %L1 blueberries in one or more games.</source>
+        <translation>Eat a total of %L1 blueberries in one or more games.</translation>
     </message>
     <message>
         <source>Open the Portals mode.</source>
         <translation>Open the Portals mode.</translation>
     </message>
     <message>
-        <source>Go into a portal and come out of its twin.</source>
-        <translation>Go into a portal and come out of its twin.</translation>
+        <source>Go into one portal and come out of the other portal of the pair.</source>
+        <translation>Go into one portal and come out of the other portal of the pair.</translation>
     </message>
     <message>
         <source>Open the Hot potato mode.</source>
         <translation>Open the Hot potato mode.</translation>
     </message>
     <message>
-        <source>Drop a bomb with Shed before it goes off.</source>
-        <translation>Drop a bomb with Shed before it goes off.</translation>
+        <source>Use Shed to release a bomb before it explodes.</source>
+        <translation>Use Shed to release a bomb before it explodes.</translation>
     </message>
     <message>
-        <source>Finish a game in each of the four modes.</source>
-        <translation>Finish a game in each of the four modes.</translation>
+        <source>Complete a game in each of the four modes.</source>
+        <translation>Complete a game in each of the four modes.</translation>
     </message>
 </context>
 <context>
     <name>snake::ui::ModeListModel</name>
     <message>
-        <source>Slower snake. Walls wrap around.</source>
-        <translation>Slower snake. Walls wrap around.</translation>
+        <source>Slower snake. Go through the walls.</source>
+        <translation>Slower snake. Go through the walls.</translation>
     </message>
     <message>
         <source>Faster snake. Walls end the game.</source>
         <translation>Faster snake. Walls end the game.</translation>
     </message>
     <message>
-        <source>Paired portals. Step in, pop out.</source>
-        <translation>Paired portals. Step in, pop out.</translation>
+        <source>Go into one portal. Come out of the other.</source>
+        <translation>Go into one portal. Come out of the other.</translation>
     </message>
     <message>
-        <source>Bombs! Shed your tail in time.</source>
-        <translation>Bombs! Shed your tail in time.</translation>
+        <source>Release the bomb before it explodes.</source>
+        <translation>Release the bomb before it explodes.</translation>
     </message>
     <message>
-        <source>Unlocks at %L1 in %2</source>
-        <translation>Unlocks at %L1 in %2</translation>
+        <source>Get %L1 points in %2 to open</source>
+        <translation>Get %L1 points in %2 to open</translation>
     </message>
     <message>
         <source>Easy</source>

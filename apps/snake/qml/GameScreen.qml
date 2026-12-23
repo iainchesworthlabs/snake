@@ -198,7 +198,7 @@ FocusScope {
                 color: Theme.surface
                 font.pixelSize: 18
                 font.weight: Font.Medium
-                text: qsTr("Hold the phone how you like to play.")
+                text: qsTr("Hold the phone in the position that you will use.")
             }
 
             Rectangle {

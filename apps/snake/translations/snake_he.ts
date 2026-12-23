@@ -93,11 +93,11 @@
         <translation>שיא חדש!</translation>
     </message>
     <message>
-        <source>%L1 more to beat your best.</source>
+        <source>Your score is %L1 points below your best.</source>
         <translation>עוד %L1 כדי לשבור את השיא שלך.</translation>
     </message>
     <message>
-        <source>You matched your best.</source>
+        <source>Your score is equal to your best.</source>
         <translation>השווית את השיא שלך.</translation>
     </message>
     <message>
@@ -163,7 +163,7 @@
         <translation>מכיילים את ההטיה</translation>
     </message>
     <message>
-        <source>Hold the phone how you like to play.</source>
+        <source>Hold the phone in the position that you will use.</source>
         <translation>החזיקו את הטלפון כך שנוח לשחק.</translation>
     </message>
     <message>
@@ -447,7 +447,7 @@
         <translation>לאפס את לוח התוצאות &quot;%1&quot;?</translation>
     </message>
     <message>
-        <source>Every score on it will be deleted. This cannot be undone.</source>
+        <source>This deletes all its scores. You cannot get them back.</source>
         <translation>כל התוצאות בו יימחקו. אי אפשר לבטל.</translation>
     </message>
     <message>
@@ -554,11 +554,11 @@
         <translation>כל ארבעת המצבים</translation>
     </message>
     <message>
-        <source>Leave one side of the board in Easy and come back on the other.</source>
+        <source>In Easy, go through one side of the board and come back on the opposite side.</source>
         <translation>צאו מצד אחד של הלוח במצב קל וחזרו מהצד השני.</translation>
     </message>
     <message>
-        <source>Eat a bonus item before it goes.</source>
+        <source>Eat a bonus item.</source>
         <translation>אכלו פריט בונוס לפני שייעלם.</translation>
     </message>
     <message>
@@ -566,15 +566,15 @@
         <translation>אכלו אוכמנית ששווה %L1 נקודות.</translation>
     </message>
     <message>
-        <source>Beat the top score on a mode&apos;s leaderboard.</source>
+        <source>Get a higher score than the top score of a mode.</source>
         <translation>עקפו את התוצאה הגבוהה בטבלת השיאים של מצב.</translation>
     </message>
     <message>
-        <source>Eat until the snake is as fast as it gets.</source>
+        <source>Eat until the snake moves at its maximum speed.</source>
         <translation>אכלו עד שהנחש מהיר ככל האפשר.</translation>
     </message>
     <message>
-        <source>Eat %L1 blueberries, over as many games as it takes.</source>
+        <source>Eat a total of %L1 blueberries in one or more games.</source>
         <translation>אכלו %L1 אוכמניות, במשחקים רבים ככל שיידרש.</translation>
     </message>
     <message>
@@ -582,7 +582,7 @@
         <translation>פתחו את מצב שערים.</translation>
     </message>
     <message>
-        <source>Go into a portal and come out of its twin.</source>
+        <source>Go into one portal and come out of the other portal of the pair.</source>
         <translation>היכנסו לשער וצאו מהתאום שלו.</translation>
     </message>
     <message>
@@ -590,18 +590,18 @@
         <translation>פתחו את מצב תפוח אדמה לוהט.</translation>
     </message>
     <message>
-        <source>Drop a bomb with Shed before it goes off.</source>
+        <source>Use Shed to release a bomb before it explodes.</source>
         <translation>השליכו פצצה באמצעות השלך לפני שתתפוצץ.</translation>
     </message>
     <message>
-        <source>Finish a game in each of the four modes.</source>
+        <source>Complete a game in each of the four modes.</source>
         <translation>סיימו משחק בכל אחד מארבעת המצבים.</translation>
     </message>
 </context>
 <context>
     <name>snake::ui::ModeListModel</name>
     <message>
-        <source>Slower snake. Walls wrap around.</source>
+        <source>Slower snake. Go through the walls.</source>
         <translation>נחש איטי יותר. הקירות מתחברים.</translation>
     </message>
     <message>
@@ -609,15 +609,15 @@
         <translation>נחש מהיר יותר. קיר מסיים את המשחק.</translation>
     </message>
     <message>
-        <source>Paired portals. Step in, pop out.</source>
+        <source>Go into one portal. Come out of the other.</source>
         <translation>פורטלים זוגיים. נכנסים, יוצאים.</translation>
     </message>
     <message>
-        <source>Bombs! Shed your tail in time.</source>
+        <source>Release the bomb before it explodes.</source>
         <translation>פצצות! השליכו את הזנב בזמן.</translation>
     </message>
     <message>
-        <source>Unlocks at %L1 in %2</source>
+        <source>Get %L1 points in %2 to open</source>
         <translation>נפתח ב־%L1 במצב %2</translation>
     </message>
     <message>

@@ -3,6 +3,12 @@
 All notable changes are listed here. Each release section is assembled from the
 fragments in `changelog.d/`.
 
+## [1.0.1] - 2026-12-23
+
+### Changed
+
+- **The English text in the game is simpler.** The hints, the results and the descriptions of the modes and the achievements use short sentences and common words.
+
 ## [1.0.0] - 2026-12-23
 
 ### Added

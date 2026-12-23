@@ -197,7 +197,7 @@ TEST_CASE("The window title and the screen texts are translated", "[translations
                                "Classic",
                                "Portals",
                                "Hot potato",
-                               "Unlocks at %L1 in %2",
+                               "Get %L1 points in %2 to open",
                                "Paused",
                                "Resume",
                                "Restart",
@@ -206,8 +206,8 @@ TEST_CASE("The window title and the screen texts are translated", "[translations
                                "Play again",
                                "Menu",
                                "New best!",
-                               "%L1 more to beat your best.",
-                               "You matched your best.",
+                               "Your score is %L1 points below your best.",
+                               "Your score is equal to your best.",
                                "%1 unlocked!"})
     {
         INFO(source);
