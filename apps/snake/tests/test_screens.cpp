@@ -1601,6 +1601,7 @@ TEST_CASE("The Developer screen is on About in a TestFlight build and after five
     CHECK(app.shows("noProfiler") != snake::profiling::available());
     CHECK(app.focus_name() == (snake::profiling::available() ? "profilingToggle" : "developerBackButton"));
     CHECK(app.text_of("profilingStatus").startsWith("Off."));
+    CHECK_FALSE(app.shows("profilerAddresses"));
     CHECK_FALSE(app.item("profilingToggle")->property("checked").toBool());
     CHECK_FALSE(snake::profiling::started());
 

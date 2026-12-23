@@ -7,6 +7,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <chrono>
 #include <functional>
 #include <optional>
@@ -56,6 +57,8 @@ struct Profiler
     std::function<bool()> connected;
     std::function<bool(std::chrono::milliseconds)> wait_for_connection;
     std::function<void()> listen_again;
+    /// The addresses of this device for a computer on the same network.
+    std::function<QStringList()> addresses;
 };
 
 /// The program's own profiler (snake::profiling).
@@ -87,6 +90,9 @@ class DeveloperModel : public QObject
     /// "off", "listening", "connected" (to Tracy on a computer) or "stopping" (switched off, and running until the
     /// game is closed).
     Q_PROPERTY(QString profilingStatus READ profilingStatus NOTIFY changed FINAL)
+    /// The addresses to give Tracy on a computer on the same network, while the profiler runs. Empty when it does not,
+    /// or when the device is on no network.
+    Q_PROPERTY(QStringList addresses READ addresses NOTIFY changed FINAL)
     /// Whether the next launch starts the profiler and waits up to LAUNCH_WAIT for Tracy. Once, then it is off again.
     Q_PROPERTY(bool waitNextLaunch READ waitNextLaunch WRITE setWaitNextLaunch NOTIFY changed FINAL)
     /// Whether the game is put away (a phone's home button, another program in front). Coming back opens the profiler's
@@ -115,6 +121,7 @@ public:
     /// while the program runs.
     void setProfilingOn(bool on);
     [[nodiscard]] QString profilingStatus() const;
+    [[nodiscard]] QStringList addresses() const;
     [[nodiscard]] bool waitNextLaunch() const;
     /// It starts nothing now.
     void setWaitNextLaunch(bool on);
@@ -131,7 +138,7 @@ public:
     [[nodiscard]] static int launchWaitSeconds() noexcept;
 
     /// Looks at the profiler again. The screen asks every second while it shows, because Tracy says nothing when a
-    /// computer connects.
+    /// computer connects, and the device may join another network.
     Q_INVOKABLE void refresh();
 
 signals:
@@ -144,6 +151,7 @@ private:
     device::BuildChannel m_Channel = device::BuildChannel::RELEASE;
     QString m_SettingsFile;
     QString m_SeenStatus;
+    QStringList m_SeenAddresses;
     bool m_Away = false;
     QString m_Screen;
 };

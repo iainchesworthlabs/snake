@@ -15,7 +15,7 @@ FocusScope {
         case "connected":
             return "Connected to Tracy.";
         case "listening":
-            return "Running. In Tracy on a computer, connect to this device's address on this network.";
+            return "Running. In Tracy on a computer on this network, connect to:";
         case "stopping":
             return "Off from the next time the game opens. Tracy cannot stop while the game runs.";
         default:
@@ -131,6 +131,53 @@ FocusScope {
                         text: root.statusText
                     }
 
+                    // In the squares of a score: the font of the game draws a 2 and a 3 much like an 8. An IPv6 address has
+                    // letters, which the squares do not.
+                    Flow {
+                        objectName: "profilerAddresses"
+                        visible: root.developer.profilingAvailable && root.developer.profilingStatus !== "off"
+                        width: parent.width
+                        spacing: 12
+
+                        Repeater {
+                            model: root.developer.addresses
+
+                            Item {
+                                id: address
+
+                                required property string modelData
+                                readonly property bool squares: !modelData.includes(":")
+
+                                // Wide enough that two addresses do not read as one.
+                                width: (squares ? digits.width : letters.width) + 16
+                                height: squares ? digits.height : letters.height
+
+                                PixelNumber {
+                                    id: digits
+
+                                    visible: address.squares
+                                    cell: 3
+                                    text: address.modelData
+                                }
+
+                                Text {
+                                    id: letters
+
+                                    visible: !address.squares
+                                    color: Theme.ink
+                                    font.pixelSize: 16
+                                    font.weight: Font.Medium
+                                    text: address.modelData
+                                }
+                            }
+                        }
+
+                        Note {
+                            visible: root.developer.addresses.length === 0
+                            text: "This device is on no network."
+                        }
+                    }
+
                     ToggleSwitch {
                         objectName: "launchWaitToggle"
                         visible: root.developer.profilingAvailable
@@ -147,7 +194,7 @@ FocusScope {
 
                     Note {
                         visible: root.developer.profilingAvailable
-                        text: "On an iPhone or iPad the address is in Settings, Wi-Fi, next to this network. Tracy reads timings and details of this device. Nothing goes to the internet."
+                        text: "Tracy reads timings and details of this device. Nothing goes to the internet."
                     }
 
                     Note {
