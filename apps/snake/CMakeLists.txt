@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # GuiPrivate: QRhi, for the GPU time of a frame (src/profiling/frame_profiler.cpp).
-find_package(Qt6 6.8 REQUIRED COMPONENTS GuiPrivate Quick LinguistTools)
+find_package(Qt6 6.8 REQUIRED COMPONENTS GuiPrivate Network Quick LinguistTools)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # The bundled fonts. The files are compiled into the executable as resources. They are TrueType, not WOFF2, which only
@@ -155,6 +155,8 @@ set(SNAKE_UI_SOURCES
     src/platform/motion_preference.hpp
     src/platform/save_file.cpp
     src/platform/save_file.hpp
+    src/platform/network_addresses.cpp
+    src/platform/network_addresses.hpp
     src/platform/touch_screen.cpp
     src/platform/touch_screen.hpp
     src/theme/theme.cpp
@@ -244,7 +246,7 @@ function(snake_add_ui_module target)
         target_link_libraries(${target} PRIVATE "$<LINK_LIBRARY:FRAMEWORK,GameKit>")
     endif()
     target_link_libraries(${target}
-        PRIVATE snake::audio snake::core snake::input snake::miniaudio snake::profile snake::profiling snake::sim Qt6::Quick icl::warnings icl::hardening icl::coverage)
+        PRIVATE snake::audio snake::core snake::input snake::miniaudio snake::profile snake::profiling snake::sim Qt6::Network Qt6::Quick icl::warnings icl::hardening icl::coverage)
     # qmlcachegen, rcc and moc write C++ files that the strict warning set rejects with some compilers.
     icl_relax_generated_warnings(${target})
 endfunction()

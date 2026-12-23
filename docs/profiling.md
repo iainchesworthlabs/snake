@@ -40,7 +40,8 @@ The switches are kept in `developer.ini`, beside the save file. The file exists 
 ## Connecting
 
 Use a Tracy profiler of the version in `cmake/ports/tracy/vcpkg.json`: another version refuses the connection. On the same
-network, type the device's address in the Connect field; on an iPhone or iPad it is in Settings, Wi-Fi, next to the network.
+network, type the device's address in the Connect field. The Developer screen shows it while the profiler
+runs; where there are several, use the one of the network that the computer is on. It leaves out mobile data and VPNs.
 Tracy's own list of clients needs Apple's multicast entitlement, which the game does not have, so it does not show an iPhone.
 iOS asks once to allow the local network, and nothing connects until that is allowed.
 

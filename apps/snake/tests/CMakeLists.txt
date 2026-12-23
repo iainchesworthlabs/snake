@@ -22,6 +22,7 @@ add_executable(snake_viewmodel_tests
     test_haptics.cpp
     test_language_choice.cpp
     test_input_controller.cpp
+    test_network_addresses.cpp
     test_orientation_director.cpp
     test_save_file.cpp
     test_sound_director.cpp
@@ -33,6 +34,8 @@ add_executable(snake_viewmodel_tests
     ../src/platform/save_file.hpp
     ../src/platform/sound_sink.cpp
     ../src/platform/sound_sink.hpp
+    ../src/platform/network_addresses.cpp
+    ../src/platform/network_addresses.hpp
     ../src/platform/touch_screen.cpp
     ../src/platform/touch_screen.hpp
     ../src/board/effects.cpp
@@ -90,7 +93,7 @@ target_include_directories(snake_viewmodel_tests PRIVATE ../src)
 target_compile_definitions(snake_viewmodel_tests PRIVATE
     SNAKE_GAME_CENTER_COMPONENTS="${PROJECT_SOURCE_DIR}/apps/snake/packaging/ios/game-center/components.json")
 target_link_libraries(snake_viewmodel_tests
-    PRIVATE snake::audio snake::input snake::profile snake::profiling snake::sim SDL3::SDL3 Qt6::Gui Qt6::Qml Qt6::Test Catch2::Catch2 icl::warnings icl::coverage)
+    PRIVATE snake::audio snake::input snake::profile snake::profiling snake::sim SDL3::SDL3 Qt6::Gui Qt6::Network Qt6::Qml Qt6::Test Catch2::Catch2 icl::warnings icl::coverage)
 icl_relax_generated_warnings(snake_viewmodel_tests)
 catch_discover_tests(snake_viewmodel_tests
     PROPERTIES

@@ -2,12 +2,14 @@
 #include "viewmodel/developer_model.hpp"
 
 #include "device/build_channel.hpp"
+#include "platform/network_addresses.hpp"
 #include "snake/profiling/control.hpp"
 #include "snake/profiling/zones.hpp"
 
 #include <QByteArray>
 #include <QSettings>
 #include <QString>
+#include <QStringList>
 #include <cstddef>
 #include <optional>
 #include <utility>
@@ -119,8 +121,8 @@ bool DeveloperSettings::take_launch_wait() const
 
 Profiler program_profiler()
 {
-    return {&profiling::available,           &profiling::start,       &profiling::started, &profiling::connected,
-            &profiling::wait_for_connection, &profiling::listen_again};
+    return {&profiling::available,           &profiling::start,        &profiling::started, &profiling::connected,
+            &profiling::wait_for_connection, &profiling::listen_again, &device_addresses};
 }
 
 bool start_profiler_at_launch(const Profiler& profiler, BuildChannel channel, const DeveloperSettings& settings)
@@ -224,6 +226,11 @@ QString DeveloperModel::profilingStatus() const
     return m_Profiler.connected() ? QStringLiteral("connected") : QStringLiteral("listening");
 }
 
+QStringList DeveloperModel::addresses() const
+{
+    return m_Profiler.started() ? m_Profiler.addresses() : QStringList();
+}
+
 bool DeveloperModel::waitNextLaunch() const
 {
     return profilingAvailable() && DeveloperSettings(m_SettingsFile).launch_wait();
@@ -281,9 +288,11 @@ int DeveloperModel::launchWaitSeconds() noexcept
 void DeveloperModel::refresh()
 {
     const QString status = profilingStatus();
-    if (status != m_SeenStatus)
+    const QStringList found = addresses();
+    if (status != m_SeenStatus || found != m_SeenAddresses)
     {
         m_SeenStatus = status;
+        m_SeenAddresses = found;
         emit changed();
     }
 }

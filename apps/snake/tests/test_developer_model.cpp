@@ -10,6 +10,7 @@
 
 #include <QSignalSpy>
 #include <QString>
+#include <QStringList>
 #include <QTemporaryDir>
 #include <chrono>
 #include <optional>
@@ -31,6 +32,7 @@ struct FakeProfiler
     int starts = 0;
     std::chrono::milliseconds waited{0};
     int listens = 0;
+    QStringList addresses{"192.168.1.78"};
 
     snake::ui::Profiler hooks()
     {
@@ -47,7 +49,8 @@ struct FakeProfiler
                     waited = timeout;
                     return connected;
                 },
-                [this] { ++listens; }};
+                [this] { ++listens; },
+                [this] { return addresses; }};
     }
 };
 
@@ -170,6 +173,28 @@ TEST_CASE("The model says once that a screen shows", "[developer]")
     CHECK(model.screen() == "title");
     CHECK(changed.count() == 1);
     model.setScreen("settings");
+    CHECK(changed.count() == 2);
+}
+
+TEST_CASE("The addresses are given while the profiler runs, and follow the network", "[developer]")
+{
+    FakeProfiler profiler;
+    DeveloperModel model(profiler.hooks());
+    model.setChannel("testflight");
+    CHECK(model.addresses().isEmpty());
+    profiler.started = true;
+    CHECK(model.addresses() == QStringList{"192.168.1.78"});
+
+    model.refresh();
+    const QSignalSpy changed(&model, &DeveloperModel::changed);
+    model.refresh();
+    CHECK(changed.count() == 0);
+    profiler.addresses = {"10.0.0.4", "192.168.1.78"};
+    model.refresh();
+    CHECK(changed.count() == 1);
+    CHECK(model.addresses() == profiler.addresses);
+    profiler.addresses.clear();
+    model.refresh();
     CHECK(changed.count() == 2);
 }
 
