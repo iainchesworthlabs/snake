@@ -1,9 +1,12 @@
 # App Store release
 
-This is the owner's working page for putting Snake 1.0.0 in the App Store: the order of the work, what to enter in App
+This is the owner's working page for putting Snake 1.0.1 in the App Store: the order of the work, what to enter in App
 Store Connect (the text is here to copy), what to check in TestFlight, and what has to be true before pressing
 **Submit for Review**. The build itself is described in [Installing on an iPhone or iPad](ios-install.md) and
 [Releasing](releasing.md); the signing pieces are in `docs/ios-signing.md` of `icl-common-infra`.
+
+The store text, the Game Center descriptions and the notes for App Review follow the writing rules of ASD-STE100 as far as
+we can check without its dictionary.
 
 The record in App Store Connect was filled in from this page on 22 December 2026 and is a draft: nothing has been sent to
 Apple for review. The text comes from the game as it is on `develop`, and every claim in it is one the [privacy](privacy.md), [features](features.md) and [how to play](how-to-play.md) pages already make.
@@ -15,10 +18,10 @@ Apple for review. The text comes from the game as it is on `develop`, and every 
 | Achievements | Twelve are on `develop` since 20 November 2026, with the Achievements screen, the copy to Game Center and the twelve images. The four leaderboards and the twelve achievements were made in App Store Connect on 22 December 2026 (run 50979996052). They are not on the version yet, and nothing of them has been recorded as seen on a device. |
 | Bundle identifier | `com.iainchesworthlabs.snake`. The app record is named **ICL Snake** (the name under the icon is Snake). |
 | Signing | App Store profile, Apple Distribution certificate and the App Store Connect API key are set as secrets. `SIGN_IOS_UPLOAD=true` and `SIGN_IOS_ADHOC=true` are set; upload wins. |
-| Last iOS build | Release workflow run 51258809781 (23 December 2026) makes version 1.0.0, build 33, from `develop` for TestFlight. It is the one for the test plan: it has the shorter end of a game and the profiler that opens again after the background, and the device's addresses on the Developer screen. |
+| Last iOS build | Release workflow run 51274002772 (23 December 2026) makes version 1.0.1, build 35, from `develop` for TestFlight. It has the simpler English text. Version 1.0.0 (build 34) was published on GitHub and was not sent to Apple. |
 | On a device | The owner is trying the TestFlight build on an iPhone 17 (19 November 2026) and plans to try it on an iPad. Until results are written into the test plan below, nothing about how it plays on a device is recorded. |
-| Version in the source | `1.0.0` in `CMakeLists.txt` and `vcpkg.json`, and `CHANGELOG.md` has its section. Set its date, and the one in `docs/whats-new.md`, to the day of the tag. |
-| The record | Text, links, categories, price, countries, age rating, App Privacy, content rights and the review contact are in. Game Center is ticked for the version, and build 29 is on it until the build of the tag replaces it. The six iPhone and six iPad screenshots are in. Missing: the accessibility labels, and the leaderboards and achievements in the review submission. |
+| Version in the source | `1.0.1` in `CMakeLists.txt` and `vcpkg.json`, and `CHANGELOG.md` has its section. Set its date, and the one in `docs/whats-new.md`, to the day of the tag. |
+| The record | Text, links, categories, price, countries, age rating, App Privacy, content rights, the review contact, the six iPhone and six iPad screenshots, and the drafts of the accessibility labels are in. Game Center is ticked for the version. Missing: the build of the tag, and the leaderboards and achievements in the review submission. |
 | Privacy and support pages | Live at `https://iainchesworthlabs.com/snake/privacy/` and `.../support/`. |
 
 ## The order of the work
@@ -73,7 +76,7 @@ nothing in this plan is done for you.
 | Support URL | `https://iainchesworthlabs.com/snake/support/` |
 | Marketing URL | `https://iainchesworthlabs.com/snake/` |
 | Copyright | `2026 Iain Chesworth` (the game's own text is "Copyright (C) Iain Chesworth Labs contributors") |
-| Version | 1.0.0 |
+| Version | 1.0.1 |
 | Age rating | See below |
 | Content rights | The sounds and tunes are made in code and the art is made for the game; the font and the libraries are third-party, under licences listed in the package's `THIRD-PARTY-NOTICES.txt`. Confirm that you hold the rights you need before ticking. |
 | App Review contact | The owner's name, phone and email (kept by Apple, not shown) |
@@ -81,36 +84,52 @@ nothing in this plan is done for you.
 
 ### Promotional text (170 characters at most, can change without a new build)
 
-> Steer by tilt, swipe or d-pad. Four modes, a top 10 for each, twelve achievements, Game Center, eight languages. No account, no ads, no tracking.
+> Steer with tilt, swipe or d-pad. Four modes, each with a top 10. Twelve achievements, Game Center and eight
+> languages. No account, no ads, no tracking.
 
 ### Description (4,000 characters at most)
 
 > Snake is a Snake game with four modes.
 >
-> **Four modes.** Easy has walls that wrap around, and is gentler. Classic has walls that end the game. Score 2,000 in
-> Classic to open Portals, where pairs of portals carry the snake across the board. Score 3,000 to open Hot potato, where
-> a bomb rolls down your body and you have to shed your tail before it goes off.
+> **FOUR MODES**<br>
+> Easy: The snake moves slowly. If it goes through a wall, it comes back on the opposite side.<br>
+> Classic: The snake moves faster. If it hits a wall, the game ends.<br>
+> Portals: The snake goes into one portal and comes out of the other portal of the pair. To open this mode, get 2,000
+> points in Classic.<br>
+> Hot potato: When the snake eats a bomb, the bomb moves along its body to the tail. Push Shed to release the bomb
+> before it explodes. To open this mode, get 3,000 points in Classic.
 >
-> **Combos and bonus items.** Eat quickly to build a combo. A bonus item turns up every so often, and goes if you wait.
+> **COMBOS AND BONUS ITEMS**<br>
+> Eat quickly to increase the combo. A larger combo gives you more points. Bonus items show on the board for a short
+> time.
 >
-> **Steer your way.** Tilt the phone, swipe, or use an on-screen d-pad or joystick. Tilt has a dead zone and can be
-> recalibrated from the pause screen. The screen does not turn while you play.
+> **CONTROLS**<br>
+> Tilt the device, swipe, or use the on-screen d-pad or joystick. You can calibrate the tilt control again from the
+> pause screen. The screen does not turn during a game.
 >
-> **A leaderboard for each mode.** The top 10, with the names you type, kept on your device. Sign in to Game Center and
-> your scores also go on a Game Center leaderboard for each mode.
+> **A LEADERBOARD FOR EACH MODE**<br>
+> Each mode has a top 10. The game keeps your scores on your device, with the names that you type. If you sign in to
+> Game Center, the game also sends your scores to the Game Center leaderboards.
 >
-> **Twelve achievements.** From your first trip through the wall in Easy to 1,000 blueberries eaten. They are kept on
-> your device and listed on the Achievements screen. Sign in to Game Center and the ones you earn show there too.
+> **TWELVE ACHIEVEMENTS**<br>
+> For example, go through a wall in Easy, or eat 1,000 blueberries. The game keeps your achievements on your device.
+> The Achievements screen shows them. If you sign in to Game Center, Game Center also shows them.
 >
-> **Sound you can set.** A volume control, and separate switches for sound and music.
+> **SOUND**<br>
+> There is a volume control. There is one switch for the sound and one switch for the music.
 >
-> **Eight languages.** English, French, Spanish, German, Japanese, Simplified Chinese, Hebrew and Yiddish.
+> **EIGHT LANGUAGES**<br>
+> English, French, Spanish, German, Japanese, Simplified Chinese, Hebrew and Yiddish.
 >
-> **Reduced motion.** A switch turns off the shake and the bobbing food. It follows your device's setting the first time.
+> **REDUCED MOTION**<br>
+> One switch stops the movement of the food and the shake of the screen. When you start the game for the first time,
+> it uses the setting of your device.
 >
-> **Your data stays yours.** No account, no ads, no analytics. The game works offline and asks for no permission; the
-> only things it ever sends are your scores and the achievements you earn, to Game Center, and only if you are signed in
-> to it. The source code is public under the GNU General Public License, version 3 or later.
+> **YOUR DATA**<br>
+> The game has no account, no ads and no analytics. It operates offline and does not ask for permissions. If you sign
+> in to Game Center, the game sends your scores and achievements to Game Center. It does not send other data.
+>
+> The source code is public. It is available under the GNU General Public License, version 3 or later.
 
 The mode descriptions and the unlock scores come from [How to play](how-to-play.md); check them against the game before
 pasting. The count of achievements and the two named in the description come from
@@ -154,19 +173,35 @@ and does not use https), so App Store Connect does not ask.
 
 ### Notes for App Review
 
-> Snake needs no account, sign-in, server or special hardware, and there is nothing to configure. Open the app and tap
-> Play. Easy and Classic are open from the start; Portals (score 2,000 in Classic) and Hot potato (score 3,000 in
-> Classic) are shown on the title screen with their targets and open when the player has scored them, so a reviewer will
-> see them locked. Steering: swipe on the board, use the on-screen controls, or tilt the device. The
-> game works offline and collects no data. A test copy (TestFlight, and the copy you review) starts a profiler for the
-> developer, so iOS may ask to allow the local network: the game plays the same whichever you choose. In the App Store
-> version the profiler is off; the switch is in Settings, About, after five taps on the version, then Developer. It sends
-> timings and details of the device, to a computer on the same network that connects to it, and the game asks for no other permission. The game has twelve achievements, kept on the device
-> and listed on the Achievements screen (the cup button on the title screen). Seven can be earned in Easy and Classic;
-> five need Portals or Hot potato to be open, so a reviewer will see those not earned. Game Center is optional: if the player is
-> signed in, the score of each game goes to the Game Center leaderboard of its mode and the achievements earned are
-> reported to Game Center, and a Game Center button on the leaderboard screen and on the Achievements screen opens it;
-> without it nothing changes.
+> **HOW TO START**<br>
+> Snake does not use an account, a server or special hardware. No configuration is necessary. Open the app and tap
+> Play.
+>
+> **MODES**<br>
+> Easy and Classic are open from the start. Portals and Hot potato are locked. The title screen shows the score that
+> opens each mode. To open Portals, get 2,000 points in Classic. To open Hot potato, get 3,000 points in Classic.
+>
+> **CONTROLS**<br>
+> Swipe on the board, use the on-screen controls, or tilt the device.
+>
+> **DATA AND PERMISSIONS**<br>
+> The game operates offline and collects no data. The copy that you review is a test copy. A test copy starts a
+> profiler for the developer. Thus iOS can ask for access to the local network. The game operates correctly if you
+> allow access or if you do not. The game does not ask for other permissions.
+>
+> In the App Store version, the profiler is off. To find the switch, open Settings, then About. Tap the version five
+> times, then open Developer. The profiler sends timings and details of the device to a computer that connects to it
+> on the same network.
+>
+> **ACHIEVEMENTS**<br>
+> The game has twelve achievements and keeps them on the device. To see them, tap the cup button on the title screen.
+> You can get seven achievements in Easy and Classic. The other five are only available when Portals or Hot potato is
+> open.
+>
+> **GAME CENTER**<br>
+> Game Center is optional. If the player signs in, the game sends the score of each game to the leaderboard for that
+> mode. It also sends the achievements to Game Center. The Leaderboard screen and the Achievements screen have a
+> button that opens Game Center. If the player does not sign in, the game operates in the same way.
 
 If Apple asks to see Portals or Hot potato, or the five achievements that need them open, the way is to play Classic to
 those scores; there is no shortcut in the build. If the owner would rather reviewers could see them, that is a change to
@@ -297,9 +332,9 @@ repository does not show that for any of them yet:
 | Voice Control | Not tried | Say each button's name on a device |
 | Larger Text | The screens are a fixed layout that is scaled to the display, so the text does not follow the device's size | Do not declare |
 | Dark Interface | The game has its own look and does not follow the device's | Do not declare |
-| Differentiate Without Color Alone | From the code: a chosen mode has a tick, a locked one a padlock, a switch shows its position, and one portal of a pair has a dot | Look at every screen on a device with a grey-scale filter on |
+| Differentiate Without Color Alone | From the code: a chosen mode has a tick, a locked one a padlock, a switch shows its position, and one portal of a pair has a dot | Checked by the owner on an iPhone on 22 December 2026. In the draft for iPhone and iPad; Apple lets it be published once a version is released |
 | Sufficient Contrast | Measured from the design tokens: text is 5:1 or better and the blueberry has an edge of 5.3:1, but the coral of the snake is 2.1 to 2.5:1 against the board, and Apple asks for 3:1 | Do not declare until the snake is changed |
-| Reduced Motion | A switch in Settings, set from the device's setting on a first run. It stops the shake, the flashing, the bobbing food and the game on the title screen | Check on the device that the setting is followed and all four stop |
+| Reduced Motion | A switch in Settings, set from the device's setting on a first run. It stops the shake, the flashing, the bobbing food and the game on the title screen | Checked by the owner on an iPhone on 22 December 2026. In the draft for iPhone and iPad; Apple lets it be published once a version is released |
 | Captions, Audio Descriptions | The game has no speech or video | Not applicable |
 
 Declare nothing that has not been tried. The [accessibility page](accessibility.md) says the same ("Not tested yet"): after
@@ -362,7 +397,7 @@ for tilt, swipe and the d-pad, and what to write down.
 | Each language (set the device's language): every screen shows with no cut-off text. Hebrew and Yiddish read right to left. | |
 | Reduced motion: follows the device's setting on a first run; the switch removes shake and flashing | |
 | A long session, ten minutes: it holds its frame rate, does not get hot, and does not run out of memory | |
-| About: the version says 1.0.0 and the build number is the run number; the source link opens the browser | |
+| About: the version says 1.0.1 and the build number is the run number; the source link opens the browser | |
 | VoiceOver on: each screen reads sensibly, the controls can be reached and used, and how far a game can be played is written down | |
 | Largest text size and Bold Text on: nothing is cut off or overlaps (the game draws its own text, so it may not change at all, which is fine to record) | |
 | Reduce Motion on in iOS Settings, then a clean install: the game's switch starts on and the shake and flashing are gone | |
@@ -379,7 +414,7 @@ the notch or the home indicator, or a leaderboard that is lost.
 
 ## Before pressing Submit for Review
 
-- [ ] The version in the build is 1.0.0, the build is the one made by the `v1.0.0` tag, and it is attached to the version.
+- [ ] The version in the build is 1.0.1, the build is the one made by the `v1.0.1` tag, and it is attached to the version.
 - [ ] Every row of the test plan has a result, and nothing on the stop list is open.
 - [ ] iPhone and iPad screenshots are uploaded, from a device or the Simulator.
 - [ ] The description, the keywords, the URLs and the copyright above are entered, and the three URLs open.

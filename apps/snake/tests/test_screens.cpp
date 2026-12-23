@@ -393,8 +393,8 @@ TEST_CASE("The title screen lists the four modes, two to play and two locked", "
         CHECK(app.item(closed)->property("locked").toBool());
         CHECK_FALSE(app.item(closed)->activeFocusOnTab());
     }
-    CHECK(app.item("modeCard2")->property("detail").toString() == "Unlocks at 2,000 in Classic");
-    CHECK(app.item("modeCard3")->property("detail").toString() == "Unlocks at 3,000 in Classic");
+    CHECK(app.item("modeCard2")->property("detail").toString() == "Get 2,000 points in Classic to open");
+    CHECK(app.item("modeCard3")->property("detail").toString() == "Get 3,000 points in Classic to open");
 }
 
 TEST_CASE("Choosing a mode sets the mode of the game and marks the card", "[screens][modes]")
@@ -856,7 +856,8 @@ TEST_CASE("The game over screen says how far the game was from the best", "[scre
     app.start_classic();
     app.crash();
     REQUIRE(app.game().points() < 1480);
-    CHECK(app.text_of("verdict") == QString("%L1 more to beat your best.").arg(1480 - app.game().points()));
+    CHECK(app.text_of("verdict") ==
+          QString("Your score is %L1 points below your best.").arg(1480 - app.game().points()));
     CHECK(app.item("verdict")->isVisible());
     CHECK(app.text_of("finalScore") == app.game().score());
 }
@@ -874,7 +875,7 @@ TEST_CASE("The game over screen announces a new best, a matched best and a mode 
     app.save_score_as("MUM");
 
     app.profile().record_game(Mode::CLASSIC, 5000);
-    CHECK(app.text_of("verdict") == "You matched your best.");
+    CHECK(app.text_of("verdict") == "Your score is equal to your best.");
     CHECK_FALSE(app.item("unlocked")->isVisible());
 }
 
@@ -941,7 +942,7 @@ TEST_CASE("A mode that opened no longer shows as locked on the title screen", "[
     App app;
     app.profile().record_game(Mode::CLASSIC, 2000);
     CHECK_FALSE(app.item("modeCard2")->property("locked").toBool());
-    CHECK(app.item("modeCard2")->property("detail").toString() == "Paired portals. Step in, pop out.");
+    CHECK(app.item("modeCard2")->property("detail").toString() == "Go into one portal. Come out of the other.");
     CHECK(app.item("modeCard3")->property("locked").toBool());
     // It can be chosen now; the one that is still locked cannot.
     app.click("modeCard2");
@@ -3610,9 +3611,9 @@ TEST_CASE("The achievements screen is a pane with a list of twelve rows, each na
         CHECK(accessible->text(QAccessible::Name) == expected);
     }
     CHECK(QAccessible::queryAccessibleInterface(achievement_row(app, 1))->text(QAccessible::Name) ==
-          "Bonus item. Eat a bonus item before it goes. Earned.");
+          "Bonus item. Eat a bonus item. Earned.");
     CHECK(QAccessible::queryAccessibleInterface(achievement_row(app, 5))->text(QAccessible::Name) ==
-          "100 blueberries. Eat 100 blueberries, over as many games as it takes. Not earned yet. 37 / 100");
+          "100 blueberries. Eat a total of 100 blueberries in one or more games. Not earned yet. 37 / 100");
 }
 
 TEST_CASE("The achievements screen has twelve rows, each with a tile and a name", "[screens][achievements]")

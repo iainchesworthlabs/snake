@@ -93,11 +93,11 @@
         <translation>新纪录！</translation>
     </message>
     <message>
-        <source>%L1 more to beat your best.</source>
+        <source>Your score is %L1 points below your best.</source>
         <translation>还差 %L1 分就能打破你的最高分。</translation>
     </message>
     <message>
-        <source>You matched your best.</source>
+        <source>Your score is equal to your best.</source>
         <translation>与你的最高分持平。</translation>
     </message>
     <message>
@@ -162,7 +162,7 @@
         <translation>正在校准倾斜</translation>
     </message>
     <message>
-        <source>Hold the phone how you like to play.</source>
+        <source>Hold the phone in the position that you will use.</source>
         <translation>按你喜欢的姿势拿好手机。</translation>
     </message>
     <message>
@@ -446,7 +446,7 @@
         <translation>要重置“%1”排行榜吗？</translation>
     </message>
     <message>
-        <source>Every score on it will be deleted. This cannot be undone.</source>
+        <source>This deletes all its scores. You cannot get them back.</source>
         <translation>榜上的所有得分都会被删除，此操作无法撤销。</translation>
     </message>
     <message>
@@ -553,11 +553,11 @@
         <translation>全部四种模式</translation>
     </message>
     <message>
-        <source>Leave one side of the board in Easy and come back on the other.</source>
+        <source>In Easy, go through one side of the board and come back on the opposite side.</source>
         <translation>在简单模式中从棋盘一侧穿出，再从另一侧回来。</translation>
     </message>
     <message>
-        <source>Eat a bonus item before it goes.</source>
+        <source>Eat a bonus item.</source>
         <translation>在奖励物品消失前吃掉它。</translation>
     </message>
     <message>
@@ -565,15 +565,15 @@
         <translation>吃一颗价值 %L1 分的蓝莓。</translation>
     </message>
     <message>
-        <source>Beat the top score on a mode&apos;s leaderboard.</source>
+        <source>Get a higher score than the top score of a mode.</source>
         <translation>超过某个模式排行榜上的最高分。</translation>
     </message>
     <message>
-        <source>Eat until the snake is as fast as it gets.</source>
+        <source>Eat until the snake moves at its maximum speed.</source>
         <translation>一直吃，直到蛇达到最快速度。</translation>
     </message>
     <message>
-        <source>Eat %L1 blueberries, over as many games as it takes.</source>
+        <source>Eat a total of %L1 blueberries in one or more games.</source>
         <translation>吃 %L1 颗蓝莓，可以分很多局。</translation>
     </message>
     <message>
@@ -581,7 +581,7 @@
         <translation>开启传送门模式。</translation>
     </message>
     <message>
-        <source>Go into a portal and come out of its twin.</source>
+        <source>Go into one portal and come out of the other portal of the pair.</source>
         <translation>进入一个传送门，从它的另一端出来。</translation>
     </message>
     <message>
@@ -589,18 +589,18 @@
         <translation>开启烫手山芋模式。</translation>
     </message>
     <message>
-        <source>Drop a bomb with Shed before it goes off.</source>
+        <source>Use Shed to release a bomb before it explodes.</source>
         <translation>在炸弹爆炸前，用丢掉把炸弹丢出去。</translation>
     </message>
     <message>
-        <source>Finish a game in each of the four modes.</source>
+        <source>Complete a game in each of the four modes.</source>
         <translation>在四种模式中各完成一局游戏。</translation>
     </message>
 </context>
 <context>
     <name>snake::ui::ModeListModel</name>
     <message>
-        <source>Slower snake. Walls wrap around.</source>
+        <source>Slower snake. Go through the walls.</source>
         <translation>蛇较慢。穿过墙壁会从另一侧出现。</translation>
     </message>
     <message>
@@ -608,15 +608,15 @@
         <translation>蛇较快。撞墙游戏结束。</translation>
     </message>
     <message>
-        <source>Paired portals. Step in, pop out.</source>
+        <source>Go into one portal. Come out of the other.</source>
         <translation>成对传送门。进去，出来。</translation>
     </message>
     <message>
-        <source>Bombs! Shed your tail in time.</source>
+        <source>Release the bomb before it explodes.</source>
         <translation>炸弹！及时丢掉尾巴。</translation>
     </message>
     <message>
-        <source>Unlocks at %L1 in %2</source>
+        <source>Get %L1 points in %2 to open</source>
         <translation>在%2中达到 %L1 分解锁</translation>
     </message>
     <message>
