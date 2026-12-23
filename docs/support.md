@@ -7,34 +7,35 @@ layout: prose
 ---
 # Support
 
-Snake is a Snake game with four modes. This page says where to get help.
+Snake is a Snake game with four modes. This page tells you where to get help.
 
 ## Before you ask
 
-- [How to play](how-to-play.md) covers the modes, scoring and the controls.
+- [How to play](how-to-play.md) tells you about the modes, the points and the controls.
 - The [FAQ](faq.md) has short answers.
 
-## How to get in touch
+## How to contact us
 
-Open an issue on the project's page:
+Open an issue on the page of the project:
 [github.com/iainchesworthlabs/snake/issues](https://github.com/iainchesworthlabs/snake/issues).
-You need a free GitHub account to do that.
+A free GitHub account is necessary.
 
-Support is through GitHub issues only. There is no email address.
+We give support only through GitHub issues. There is no email address.
 
 <!-- OWNER DECISION: a support email address, if one is wanted. None is given, so none is shown. -->
 
 ## What to tell us
 
-- What you did, what you expected, and what happened instead.
-- The version of the game. Open **Settings**, then **About**. Tap the version five times to show the details for a bug report.
-- The kind of device and its system version, and how you were steering (tilt, swipe, d-pad, joystick, keys or a gamepad).
-- A screenshot, if it helps.
+- Tell us what you did, what you expected, and what occurred.
+- Give the version of the game. Open **Settings**, then **About**. Tap the version five times to show the details for a bug report.
+- Give the type of your device and its system version.
+- Tell us which control you used: tilt, swipe, d-pad, joystick, keys or a gamepad.
+- If you can, add a screenshot.
 
-## What the game does not do
+## What we cannot see
 
-The game has no accounts and sends nothing to the project (on an iPhone or iPad it can send your scores and the achievements you have earned to Game Center, which is Apple's, if you are signed in), so nobody on the project can see your scores or look up your settings. See [Privacy](privacy.md).
+The game has no accounts and sends no data to the project. Thus we cannot see your scores or your settings. On an iPhone or iPad, if you sign in to Game Center, the game sends your scores and achievements to Apple. See [Privacy](privacy.md).
 
 ## Press
 
-The app icon and a short description are on the [press page](press.md).
+The [press page](press.md) has the app icon and a short description.
