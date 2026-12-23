@@ -2,34 +2,35 @@
 template: marketing.html
 title: Accessibility
 title_tag: "Accessibility: Snake"
-description: "What is in place in Snake and on this site to make them usable by as many people as possible, and what has not been tested."
+description: "The accessibility features of Snake and of this site, and the features that we did not test."
 ---
 <section class="sk-head"><div class="icl-wrap">
 <h1>Accessibility</h1>
-<p class="icl-lead">This is what is in place. It lists only what has been checked in the game's code.</p>
+<p class="icl-lead">These are the accessibility features of the game and of this site.</p>
 </div></section>
 
 <section class="sk-text">
 <h2>The game</h2>
 <ul>
-<li><strong>Ways to steer.</strong> On a phone or tablet: tilt, swipe, an on-screen d-pad or an on-screen joystick. On a computer: the keyboard or a gamepad. You pick the one that suits you.</li>
-<li><strong>Speed.</strong> Easy is the slowest mode, and the snake only speeds up as it eats.</li>
-<li><strong>Reduced motion.</strong> A switch in Settings turns off the shake and the bobbing food. On a first run it follows your device's setting.</li>
-<li><strong>Sound.</strong> Switches for sound and music, and a volume.</li>
-<li><strong>Right to left.</strong> Hebrew and Yiddish are laid out right to left.</li>
-<li><strong>Names for screen readers.</strong> The buttons, switches and mode cards carry names and roles for assistive technology in the game's code.</li>
+<li><strong>Controls.</strong> On a phone or tablet, use tilt, swipe, an on-screen d-pad or an on-screen joystick. On a computer, use the keyboard or a gamepad.</li>
+<li><strong>Speed.</strong> Easy is the slowest mode. The snake moves faster only when it eats.</li>
+<li><strong>Reduced motion.</strong> A switch in Settings stops the shake of the screen and the movement of the food. When you start the game for the first time, it uses the setting of your device.</li>
+<li><strong>No color necessary.</strong> The food, the bomb, the portals and the snake have different shapes. We played the game on an iPhone in greyscale.</li>
+<li><strong>Sound.</strong> There is a switch for the sound, a switch for the music, and a volume control.</li>
+<li><strong>Right to left.</strong> The layout for Hebrew and Yiddish goes from right to left.</li>
+<li><strong>Names for screen readers.</strong> In the code, the buttons, switches and mode cards have names and roles for assistive technology.</li>
 </ul>
 <h2>Not tested yet</h2>
 <ul>
-<li>The game has not been tried with VoiceOver, TalkBack or another screen reader, so we do not say it works with one.</li>
-<li>The game draws its own text. We have not checked whether it follows your device's text size.</li>
-<li>The colours of the game have not been measured against a contrast standard.</li>
+<li>We did not try the game with VoiceOver, TalkBack or a different screen reader. Thus we do not know if it operates with one.</li>
+<li>The game draws its own text. We do not know if it uses the text size of your device.</li>
+<li>We did not measure the contrast of the colors in the game.</li>
 </ul>
 <h2>This site</h2>
 <ul>
-<li>These pages work without JavaScript.</li>
-<li>They follow your device's light or dark setting.</li>
-<li>The site's colours are checked against the WCAG 2.2 AA contrast levels when the site is built.</li>
+<li>You can read these pages without JavaScript.</li>
+<li>They use the light or dark setting of your device.</li>
+<li>An automatic check compares the colors of the site with the WCAG 2.2 AA contrast levels.</li>
 </ul>
-<p>If something does not work for you, tell us on the <a href="../support/">Support</a> page.</p>
+<p>If you have a problem, tell us through the <a href="../support/">Support</a> page.</p>
 </section>

@@ -7,18 +7,18 @@ layout: prose
 ---
 # FAQ
 
-Short answers.
+Short answers to common questions.
 
 ## Getting it
 
 **Where can I get Snake?**
-: For Linux, macOS and Windows, from [GitHub Releases](https://github.com/iainchesworthlabs/snake/releases). An iPhone and iPad version is on its way to the App Store, where it is called ICL Snake. See [the home page](index.md#download).
+: For Linux, macOS and Windows, download it from [GitHub Releases](https://github.com/iainchesworthlabs/snake/releases). A version for iPhone and iPad will come to the App Store with the name ICL Snake. See [the home page](index.md#download).
 
 **Is there an Android version?**
-: The package builds, but it has not been tried on a device, so there is no download.
+: No. There is a package, but we did not try it on a device. Thus there is no download.
 
-**Does it cost anything?**
-: No. The downloads on GitHub are free, and the iPhone and iPad version will be free too.
+**Does it cost money?**
+: No. The downloads on GitHub are free. The iPhone and iPad version will also be free.
 
 **Does it have ads or in-app purchases?**
 : No. The game has no ads, no purchases and no accounts.
@@ -26,35 +26,35 @@ Short answers.
 ## Playing
 
 **How do I open Portals and Hot potato?**
-: Score 2,000 in Classic for Portals and 3,000 for Hot potato. They stay open once you have them.
+: Get 2,000 points in Classic to open Portals. Get 3,000 points in Classic to open Hot potato. The modes then stay open.
 
-**How do I shed the bomb in Hot potato?**
-: Press the Shed button, Enter on a keyboard, or A on a gamepad. See [How to play](how-to-play.md).
+**How do I release the bomb in Hot potato?**
+: Push the Shed button. On a keyboard, push Enter. On a gamepad, push A. See [How to play](how-to-play.md).
 
 **Why did the game pause?**
-: A game pauses by itself when its window loses the focus, and on a phone when the screen turns. Resume it from the pause screen.
+: On a computer, the game pauses when you go to a different window. On a phone, it pauses when the screen turns. Continue the game from the pause screen.
 
-**The snake did not turn when I pressed a key.**
-: A turn straight back on yourself is ignored. Two quick turns in a row are both kept, up to two.
+**Why did the snake not turn when I pushed a key?**
+: The snake cannot turn back in the opposite direction, thus the game ignores that turn. The game remembers a maximum of two quick turns.
 
 **Can I play with a gamepad?**
-: Yes, on a computer. Phones and tablets do not read gamepads yet.
+: Yes, on a computer. You cannot use a gamepad on a phone or tablet yet.
 
 ## Your data
 
 **Where are my scores?**
-: In a file in the game's data folder on your device. See [Privacy](privacy.md).
+: They are in a file in the data folder of the game, on your device. See [Privacy](privacy.md).
 
-**Does the game send anything anywhere?**
-: Not from a computer. On an iPhone or iPad, if you are signed in to Game Center, it sends the score of each game and its mode, and which achievements you have earned on the device with how far along the two blueberry counts are, to Game Center, which is Apple's. It sends nothing else. If you are not signed in, it sends nothing. See [Privacy](privacy.md).
+**Does the game send data?**
+: On a computer, no. On an iPhone or iPad, the game sends data to Game Center only if you sign in to it. Game Center is a service of Apple. The game sends the score and the mode of each game, and your achievements. For the two blueberry achievements, it also sends your progress. It does not send other data, unless you turn on the [profiler](privacy.md#profiling).
 
 **Whose achievements does Game Center show?**
-: Whoever is signed in to Game Center on that iPhone or iPad. The game keeps its achievements on the device, not for a person, so Game Center shows what was earned on the device under the player who is signed in to Game Center on it. If you earn an achievement while signed out or offline, the game sends it the next time it starts with you signed in.
+: The game keeps one set of achievements for each device. Game Center shows them for the player who signs in on that device. If you get an achievement offline, or when you are not signed in, the game sends it later. It sends it the next time that you start the game and are signed in.
 
 **How do I clear a leaderboard?**
-: Settings, Reset a leaderboard. It asks you to confirm.
+: Open Settings, then select Reset a leaderboard. The game asks you to confirm.
 
 ## Languages
 
 **Is it in my language?**
-: English, French, Spanish, German, Japanese, Simplified Chinese, Hebrew and Yiddish. The game picks from your device's languages. The translations are made by machine and have not been read by someone who speaks each language. If one is wrong, tell us on [Support](support.md).
+: The languages are English, French, Spanish, German, Japanese, Simplified Chinese, Hebrew and Yiddish. The game uses the language of your device. The translations are machine translations. A speaker of each language did not read them yet. If a translation is incorrect, tell us through [Support](support.md).
