@@ -14,8 +14,8 @@ What the game does, how to play it and its privacy statement are on its pages: <
 
 | Platform | State |
 |---|---|
-| Linux, macOS, Windows | Pre-release packages on [GitHub Releases](https://github.com/iainchesworthlabs/snake/releases) |
-| iPhone and iPad | Builds go out through TestFlight; version 1.0.0 is being prepared for the App Store as ICL Snake, a free app ([docs/app-store.md](docs/app-store.md)) |
+| Linux, macOS, Windows | Packages on [GitHub Releases](https://github.com/iainchesworthlabs/snake/releases) |
+| iPhone and iPad | Builds go out through TestFlight; the game is being prepared for the App Store as ICL Snake, a free app ([docs/app-store.md](docs/app-store.md)) |
 | Android | The package builds; it has not been tried on a device, so there is no download |
 | ESP32-P4 board | The firmware builds; it has not run on a board, so there is no download |
 

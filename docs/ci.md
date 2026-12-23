@@ -224,7 +224,8 @@ only site files live without a release and without the application CI. The whole
 `icl-common-infra` (`docs/using.md`, "Publishing the site between releases"), the same in every repository that has a site.
 
 **The site paths.** `tools/docs/site_paths.json` is the one list of what the pages are made of: each published page of
-`docs/` by name, `docs/theme.css`, `docs/assets/`, `mkdocs.yml`, `requirements/docs.txt` and `tools/docs/`. The `paths:`
+`docs/` by name, `docs/theme.css`, `docs/icl-app.json` (the tile on the company site), `docs/assets/`, `mkdocs.yml`,
+`requirements/docs.txt` and `tools/docs/`. The `paths:`
 of the push trigger in `publish-site.yml` is the same list. `tools/tests/test_publish_site.py` fails when the two differ,
 when a file that MkDocs publishes is missing from them, and when they take in the game, its build or a developer page. A
 new page goes in both. To take a page down between releases, delete the file and leave its line in the list, so that the

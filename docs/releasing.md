@@ -48,6 +48,34 @@ tag does not have. The job compares the tag with `site`:
   from `develop`.
 - `site` is already past the tag (a re-run of an old release): it is left alone, and the job says so.
 
+### The website at each release
+
+The website is part of a release. Do these steps for each final release.
+
+In the pull request that assembles the changelog, so that they are in the tag:
+
+1. **The pages.** Add the version and its date to `docs/whats-new.md`. Change the version in the download card of
+   `docs/index.md`. Then read `docs/index.md`, `docs/features.md`, `docs/how-to-play.md`, `docs/faq.md`, `docs/press.md`,
+   `docs/support.md`, `docs/accessibility.md` and `docs/privacy.md`, and correct what the release changes. Write the pages in
+   simple English, by the rules of ASD-STE100.
+2. **The pictures.** If a screen looks different or its text changed, take the eight pictures again:
+
+   ```bash
+   SNAKE_SITE_PICTURES="$PWD/docs/assets/img" <build folder>/apps/snake/snake_ui_tests "[.site-pictures]"
+   ```
+
+   It writes `snake-desktop-*.png` and `snake-phone-*.png` with example names on the leaderboard. Look at each picture before
+   you commit it, because the games in them are different each time.
+3. **The tile.** `docs/icl-app.json` is what the company site shows for Snake in its product lists, such as
+   <https://iainchesworthlabs.com/games/>. Correct the summary, the platforms (`tags`, four at most) and the `status`.
+
+After the release:
+
+4. Check that the `Docs` run passed, and look at <https://iainchesworthlabs.com/snake/>.
+5. If `docs/icl-app.json` changed, deploy the company site again, because it reads the file only when it is deployed: in
+   `iainchesworthlabs/icl-site`, select *Re-run all jobs* on the latest `site-deploy` run. Then look at the tile.
+6. When the App Store has the app for the first time, do [After approval](app-store.md#after-approval).
+
 ## Verifying a download
 
 ```bash

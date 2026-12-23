@@ -32,6 +32,7 @@ on:
       - "docs/accessibility.md"
       - "docs/press.md"
       - "docs/theme.css"
+      - "docs/icl-app.json"
       - "docs/assets/**"
       - "mkdocs.yml"
       - "requirements/docs.txt"
