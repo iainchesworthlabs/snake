@@ -41,6 +41,8 @@ fragments in `changelog.d/`.
 
 - **The game can be profiled with Tracy.** A new Developer screen, in Settings under About, has a switch that lets the Tracy profiler on a computer on the same network read how long the game takes to do things. It is on in TestFlight and Debug builds. In every other build it is off, and the screen shows after five taps on the version. The Android package has no profiler.
 
+- **The Developer screen shows where to connect Tracy.** While the profiler runs, the screen lists the device's addresses on its network, so there is no need to look them up in the system's settings.
+
 ### Changed
 
 - **The joystick's diagonals are narrower.** The corner of the joystick now starts 33 degrees off a straight direction, not 25, so a thumb that sweeps from one straight direction to the next no longer turns the snake back the way it came. The four straight directions are wider and easier to hold.
