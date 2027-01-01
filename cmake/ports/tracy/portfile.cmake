@@ -4,6 +4,8 @@
 # only the code that uses the client, not the client itself, so the two halves could disagree. This overlay builds
 # the client with the options the program needs and Tracy's CMake exports them, so every user of Tracy::TracyClient
 # gets the same:
+#   TRACY_NO_CODE_TRANSFER a connected profiler cannot read files. Without it, it can read any file that the program can
+#                          open and that is older than the program;
 #   TRACY_ON_DEMAND        nothing is recorded until a profiler connects;
 #   TRACY_MANUAL_LIFETIME  the profiler exists only between tracy::StartupProfiler() and tracy::ShutdownProfiler(),
 #   TRACY_DELAYED_INIT     which the program calls from its switch (libs/profiling);
@@ -34,6 +36,7 @@ vcpkg_cmake_configure(
         -DTRACY_DELAYED_INIT=ON
         -DTRACY_ONLY_LOCALHOST=OFF
         -DTRACY_NO_CRASH_HANDLER=ON
+        -DTRACY_NO_CODE_TRANSFER=ON
         -DLEGACY=ON
         -DCMAKE_FIND_PACKAGE_TARGETS_GLOBAL=ON
         -DCMAKE_DISABLE_FIND_PACKAGE_Git=ON
