@@ -20,7 +20,7 @@ jobs:
     if: github.event_name == 'pull_request' && github.event.action != 'closed'
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
     with:
       site-artifact: docs-site
 
@@ -31,7 +31,7 @@ jobs:
     name: Check what the push to site changed
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-guard.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/site-guard.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
 
   publish:
     name: Build site for the domain
@@ -39,7 +39,7 @@ jobs:
     if: github.event_name == 'push'
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
     with:
       site-artifact: docs-site
 
@@ -57,7 +57,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
     with:
       prefix: snake
       production-ref: refs/heads/site
@@ -97,7 +97,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
     with:
       prefix: snake
       preview: true
@@ -118,7 +118,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/docs-deploy-aws.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
     with:
       mode: remove-preview
       prefix: snake

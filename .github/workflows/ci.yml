@@ -33,7 +33,7 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       pull-requests: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/strip-pr-footer.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/strip-pr-footer.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
 
   policy:
     name: Policy
@@ -42,7 +42,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/policy.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/policy.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
 
   plan:
     name: Plan
@@ -60,7 +60,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Check out the shared scripts
-        uses: iainchesworthlabs/icl-common-infra/actions/checkout-infra@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+        uses: iainchesworthlabs/icl-common-infra/actions/checkout-infra@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
       - name: Check the vendored CMake modules
         run: python3 tools/ci/sync_cmake.py --check --infra .icl-infra
       - name: Decide scope
@@ -82,7 +82,7 @@ jobs:
     if: needs.plan.outputs.build == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/build.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/build.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
     with:
       legs: >-
         [
@@ -96,7 +96,7 @@ jobs:
     if: needs.plan.outputs.build == 'true' && github.event_name != 'pull_request'
     permissions:
       contents: read
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/build.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/build.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
     with:
       legs: >-
         [
@@ -122,17 +122,17 @@ jobs:
         with:
           persist-credentials: false
       - name: Check out the shared scripts
-        uses: iainchesworthlabs/icl-common-infra/actions/checkout-infra@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+        uses: iainchesworthlabs/icl-common-infra/actions/checkout-infra@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
       - name: Install GCC
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-gcc@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
       - name: Set up CMake
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-cmake@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
       - name: Set up Qt
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-qt@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
       - name: Set up vcpkg
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-vcpkg@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
       - name: Set up ccache
-        uses: iainchesworthlabs/icl-common-infra/actions/setup-ccache@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+        uses: iainchesworthlabs/icl-common-infra/actions/setup-ccache@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           key: coverage
       - name: Configure and build
@@ -140,7 +140,7 @@ jobs:
           cmake --preset linux-coverage
           cmake --build --preset linux-coverage
       - name: Test
-        uses: iainchesworthlabs/icl-common-infra/actions/run-ctest@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+        uses: iainchesworthlabs/icl-common-infra/actions/run-ctest@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           build-dir: build/linux-coverage
       - name: Report and gate
@@ -153,14 +153,14 @@ jobs:
       - name: Save caches
         if: always()
         continue-on-error: true
-        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+        uses: iainchesworthlabs/icl-common-infra/actions/save-vcpkg-cache@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
 
   zizmor:
     name: Workflow analysis
     permissions:
       contents: read
       security-events: write
-    uses: iainchesworthlabs/icl-common-infra/.github/workflows/zizmor.yml@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+    uses: iainchesworthlabs/icl-common-infra/.github/workflows/zizmor.yml@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
 
   dependency-scan:
     name: Scan dependency diff
@@ -177,7 +177,7 @@ jobs:
           persist-credentials: false
       - name: Dependency review
         if: github.event_name == 'pull_request'
-        uses: iainchesworthlabs/icl-common-infra/actions/dependency-review@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+        uses: iainchesworthlabs/icl-common-infra/actions/dependency-review@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
 
   site:
     name: Site
@@ -211,7 +211,7 @@ jobs:
       contents: read
     steps:
       - name: Aggregate
-        uses: iainchesworthlabs/icl-common-infra/actions/ci-status@43e1c7732054387ad060e68ba971abb89648cd0e # v0.1.48
+        uses: iainchesworthlabs/icl-common-infra/actions/ci-status@5fd972b69092cb5f83e3d1e132ec7e2b3d1f1b71 # v0.1.49
         with:
           needs: ${{ toJSON(needs) }}
           expected: >-
